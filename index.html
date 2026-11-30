@@ -1894,7 +1894,7 @@
   </main>
 
   <script>
-    const GAS_WEB_URL = 'https://script.google.com/macros/s/AKfycbwV_5WAcUo5SKSgYCAG0zdXz0M71aIcOg_ZZr0ybTwCDMrvjdiYCmd0MdZfFkjTddbxbA/exec';
+    const GAS_WEB_URL = 'https://script.google.com/macros/s/AKfycbwbbzVfUZS3SRciTej0T1YLygrDoLXF2TXia6JpxbNCQqcaPqQtd4gLsUQK-i2ivP27/exec';
     
     
     
@@ -4533,12 +4533,97 @@
         });
       },
 
+      cancelTranscribeRequested: false,
+      uploadQueueChain: Promise.resolve(),
+
+      async sendAudioActionWithRetry(action, data, maxRetries = 3) {
+        let lastErr = null;
+        for (let attempt = 0; attempt < maxRetries; attempt++) {
+          try {
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+              return await ApiQueue.sendRequest(action, data);
+            }
+            const controller = new AbortController();
+            const timerId = setTimeout(() => controller.abort(), 90000);
+            try {
+              const resp = await fetch(GAS_WEB_URL, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: action, data: data, sessionId: SyncEngine.sessionId }),
+                signal: controller.signal
+              });
+              const resJson = await resp.json();
+              if (resJson && resJson.status === 'error') {
+                throw new Error(resJson.message || '伺服器回應異常');
+              }
+              return resJson && resJson.data ? resJson.data : resJson;
+            } finally {
+              clearTimeout(timerId);
+            }
+          } catch (err) {
+            const msg = (err && err.message) ? err.message : String(err);
+            lastErr = err instanceof Error ? err : new Error(msg);
+            if (msg.indexOf('未定義的 Action') > -1 || msg.indexOf('未配置有效的 GEMINI_API_KEY') > -1) {
+              lastErr.isFatal = true;
+              throw lastErr;
+            }
+            if (attempt < maxRetries - 1) {
+              await new Promise(r => setTimeout(r, 2500 * (attempt + 1)));
+            }
+          }
+        }
+        throw lastErr;
+      },
+
+      renderQueueProgressBox(historyIdx, currentStep, totalSteps, clipIndex, isRetrying = false) {
+        const container = document.getElementById(`audio-history-item-${historyIdx}`);
+        if (!container) return;
+        let box = document.getElementById(`audio-queue-progress-${historyIdx}`);
+        if (!box) {
+          box = document.createElement('div');
+          box.id = `audio-queue-progress-${historyIdx}`;
+          box.style.cssText = 'box-sizing:border-box; width:100%; max-width:100%; padding:16px; margin-bottom:16px; border:1px solid var(--line-dark); background:#FFFFFF; display:flex; flex-direction:column; gap:10px;';
+          container.insertBefore(box, container.firstChild);
+        }
+        const pct = Math.min(100, Math.max(2, Math.round((currentStep / Math.max(1, totalSteps)) * 100)));
+        const statusLabel = isRetrying
+          ? `網路自動重試中：第 ${clipIndex} 片段`
+          : `排隊接續解析中：第 ${clipIndex} 片段`;
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; font-size:0.86rem; line-height:1.5; color:var(--text-primary); word-break:break-word;">
+            <span style="display:inline-flex; align-items:center; gap:8px; font-weight:500;">
+              <i data-lucide="loader" style="width:15px; height:15px; flex-shrink:0;"></i>
+              <span>${statusLabel}</span>
+            </span>
+            <span style="font-family:'Inter',sans-serif; font-weight:600; font-size:0.85rem;">${currentStep} / ${totalSteps}</span>
+          </div>
+          <div style="width:100%; height:3px; background:var(--line-light); overflow:hidden;">
+            <div style="height:100%; width:${pct}%; background:var(--line-dark); transition:width 0.3s ease;"></div>
+          </div>
+        `;
+        if (typeof RedrawIcons === 'function') RedrawIcons();
+      },
+
+      removeQueueProgressBox(historyIdx) {
+        const box = document.getElementById(`audio-queue-progress-${historyIdx}`);
+        if (box) box.remove();
+      },
+
       async reparseHistoryClips(historyIdx, btn, singleSeqIndex = null, forceAll = false) {
         const pId = StateStore.get('activeProject');
         const history = StateStore.state.audioHistory || [];
         const h = history[historyIdx];
         if (!pId || !h) return Toast.show('找不到對應的歷史紀錄', 'error');
-        if (this.isTranscribing) return Toast.show('語音解析處理中，請稍候...', 'info');
+
+        if (this.isTranscribing) {
+          if (btn && btn.dataset.queueActive === '1') {
+            this.cancelTranscribeRequested = true;
+            Toast.show('將於目前片段完成後安全暫停排隊，已完成進度皆已保存', 'info');
+            return;
+          }
+          return Toast.show('排隊解析執行中，點擊正在執行的暫停圖示可安全中斷', 'info');
+        }
 
         const states = this.analyzeHistoryClipStates(h);
         const targets = singleSeqIndex !== null
@@ -4552,27 +4637,39 @@
         targets.sort((a, b) => a.clipIndex - b.clipIndex);
 
         this.isTranscribing = true;
+        this.cancelTranscribeRequested = false;
+        await this.requestWakeLock();
+
         const origHtml = btn ? btn.innerHTML : '';
-        if (btn) btn.disabled = true;
-        SaveStatus.setSaving(`準備補解析 ${targets.length} 個影音片段...`, 20);
+        const origTitle = btn ? btn.title : '';
+        if (btn) {
+          btn.dataset.queueActive = '1';
+          btn.style.minHeight = '44px';
+          btn.title = '點擊於本段完成後安全暫停排隊';
+          btn.innerHTML = '<i data-lucide="pause" style="width:16px; height:16px;"></i>';
+          if (typeof RedrawIcons === 'function') RedrawIcons();
+        }
+        SaveStatus.setSaving(`排隊解析啟動（共 ${targets.length} 段）...`, 5);
 
         let successCount = 0;
+        let fatalAborted = false;
+
         try {
           for (let i = 0; i < targets.length; i++) {
+            if (this.cancelTranscribeRequested) break;
+
             const t = targets[i];
-            if (btn) {
-              btn.innerHTML = `<span style="font-family:'Inter',sans-serif;font-size:0.8rem;font-weight:600;">${i + 1}/${targets.length}</span>`;
-            }
-            SaveStatus.setSaving(`補解析第 ${t.clipIndex} 片段 (${i + 1}/${targets.length})...`, Math.round(((i + 0.5) / targets.length) * 100));
+            this.renderQueueProgressBox(historyIdx, i + 1, targets.length, t.clipIndex, false);
+            SaveStatus.setSaving(`排隊解析第 ${t.clipIndex} 片段 (${i + 1}/${targets.length})...`, Math.round(((i + 0.5) / targets.length) * 100));
 
             try {
-              const res = await ApiQueue.sendRequest('reparseHistoryAudioClip', {
+              const res = await this.sendAudioActionWithRetry('reparseHistoryAudioClip', {
                 projectId: pId,
                 recordId: h.recordId,
                 clipIndex: t.clipIndex,
                 driveUrl: t.url,
                 timeRange: t.timeRange
-              });
+              }, 3);
 
               if (res && res.transcript !== undefined) {
                 h.transcript = res.transcript;
@@ -4581,22 +4678,44 @@
                 successCount++;
               }
             } catch (err) {
-              Toast.show(`第 ${t.clipIndex} 片段補解析失敗: ${err.message}`, 'error');
+              if (err && err.isFatal) {
+                fatalAborted = true;
+                SaveStatus.setError('後端部署版本尚未更新');
+                Toast.show('後端尚未更新為新版本部署，請至 GAS 管理部署作業選擇新版本重新部署', 'error');
+                break;
+              }
+              Toast.show(`第 ${t.clipIndex} 片段暫時略過，稍後可再次補解析`, 'error');
+            }
+
+            if (i < targets.length - 1 && !this.cancelTranscribeRequested && !fatalAborted) {
+              await new Promise(r => setTimeout(r, 1200));
             }
           }
 
+          this.removeQueueProgressBox(historyIdx);
           this.renderHistoryAccordion();
           const itemEl = document.getElementById(`audio-history-item-${historyIdx}`);
           if (itemEl) itemEl.classList.add('active');
           const subFieldEl = document.getElementById(`audio-history-sub-${this.activeHistorySubTab || 'clips'}-${historyIdx}`);
           if (subFieldEl) subFieldEl.style.display = 'block';
 
-          SaveStatus.setSaved(`已完成 ${successCount}/${targets.length} 段補解析並更新儲存格`);
-          Toast.show(`已完成 ${successCount}/${targets.length} 段補解析，並依片段順序更新儲存格`);
+          if (!fatalAborted) {
+            if (this.cancelTranscribeRequested) {
+              SaveStatus.setSaved(`已安全暫停（完成 ${successCount}/${targets.length} 段）`);
+              Toast.show(`已安全暫停排隊，共完成 ${successCount} 段，剩餘片段可隨時接續補解析`);
+            } else {
+              SaveStatus.setSaved(`已完成 ${successCount}/${targets.length} 段排隊解析`);
+              Toast.show(`已完成 ${successCount}/${targets.length} 段排隊解析，並依片段順序寫入儲存格`);
+            }
+          }
         } finally {
           this.isTranscribing = false;
+          this.cancelTranscribeRequested = false;
+          this.removeQueueProgressBox(historyIdx);
+          if (!this.isRecording) this.releaseWakeLock();
           if (btn) {
-            btn.disabled = false;
+            delete btn.dataset.queueActive;
+            btn.title = origTitle;
             btn.innerHTML = origHtml;
             if (typeof RedrawIcons === 'function') RedrawIcons();
           }
@@ -4735,7 +4854,7 @@
           return Toast.show('目前四個欄位皆為空白，無需歸檔', 'info');
         }
 
-        // 先停止尚未觸發的防抖自動存檔，避免清空後又被舊定時器覆蓋
+        
         ['save_transcript', 'save_notes', 'save_summary', 'save_warning'].forEach(k => {
           if (Debouncer.timers[k]) { clearTimeout(Debouncer.timers[k]); delete Debouncer.timers[k]; }
           delete Debouncer.callbacks[k];
@@ -5058,7 +5177,10 @@
 
             const idbId = await AudioIDB.saveChunk(chunkRecord);
             chunkRecord.id = idbId;
-            await this.saveSliceToDriveOnly(chunkRecord);
+            this.uploadQueueChain = (this.uploadQueueChain || Promise.resolve())
+              .then(() => this.saveSliceToDriveOnly(chunkRecord))
+              .catch(() => {});
+            await this.uploadQueueChain;
           })();
           this.pendingSlicePromises.push(task);
         };
@@ -5078,7 +5200,7 @@
             reader.readAsDataURL(chunkRecord.blob);
           });
 
-          const res = await ApiQueue.sendRequest('saveAudioSliceOnly', {
+          const res = await this.sendAudioActionWithRetry('saveAudioSliceOnly', {
             projectId: pId,
             sessionRecordId: this.currentSessionRecordId,
             recordedAt: this.sessionStartTimestamp,
@@ -5087,7 +5209,7 @@
             chunkIndex: chunkRecord.chunkIndex,
             startTimeStr: chunkRecord.startTimeStr,
             endTimeStr: chunkRecord.endTimeStr
-          });
+          }, 3);
 
           if (res && res.url) {
             chunkRecord.driveUrl = res.url;
