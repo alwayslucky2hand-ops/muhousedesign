@@ -722,6 +722,15 @@
         gap: 10px !important;
         padding: 14px 12px !important;
       }
+
+       
+      .quote-markup-bar {
+        padding: 12px 14px !important;
+        gap: 10px !important;
+      }
+      .quote-markup-input-wrap {
+        width: 112px !important;
+      }
       .legal-stage-pill {
         width: 100% !important;
         justify-content: space-between !important;
@@ -1842,6 +1851,18 @@
               <button type="button" class="btn btn-icon-only" onclick="QuoteManager.saveAll(false)" title="儲存報價總表"><i data-lucide="save"></i></button>
             </div>
           </div>
+          <div class="quote-markup-bar" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 24px; border-bottom:1px solid var(--line-light); background:#FAFAFA;">
+            <label for="quote-cost-markup-rate" style="font-size:0.9rem; font-weight:600; letter-spacing:1px; color:var(--text-primary); white-space:nowrap; flex-shrink:0;">利潤</label>
+            <div style="display:inline-flex; align-items:center; gap:10px; min-width:0;">
+              <div class="quote-markup-input-wrap" style="display:inline-flex; align-items:center; border:1px solid var(--line-dark); background:#FFFFFF; padding:0 10px; height:40px; width:132px; box-sizing:border-box;">
+                <input type="number" id="quote-cost-markup-rate" value="30" min="0" step="1" placeholder="請輸入利潤百分比" oninput="QuoteManager.onMarkupRateInput(false)" onblur="QuoteManager.onMarkupRateInput(true)" style="border:none !important; outline:none !important; width:100%; min-width:0; text-align:right; font-family:'Inter',sans-serif; font-size:0.95rem; font-weight:600; background:transparent !important; padding:6px 4px;">
+                <span style="font-family:'Inter',sans-serif; font-weight:600; color:var(--text-secondary); margin-left:4px;">%</span>
+              </div>
+              <button type="button" id="btn-import-from-cost" class="btn btn-primary" onclick="QuoteManager.importFromCostsWithMarkup(event)" title="從成本清單一鍵導入報價" style="width:40px !important; height:40px !important; min-width:40px !important; min-height:40px !important; padding:0 !important; flex-shrink:0;">
+                <i data-lucide="file-input" style="width:18px; height:18px;"></i>
+              </button>
+            </div>
+          </div>
           <div id="quote-category-tabs-nav" style="display:none; gap:10px; padding:12px 24px; border-bottom:1px solid var(--line-light); overflow-x:auto; background:#FFFFFF;"></div>
           <div class="material-table-wrapper">
             <table class="material-table">
@@ -2568,6 +2589,10 @@
           CostManager.renderInquiries();
           CostManager.renderCostTable();
           QuoteManager.renderTable();
+
+          if (res.costMarkupRate !== undefined) {
+            QuoteManager.setMarkupRate(res.costMarkupRate);
+          }
 
           if (res.profit) {
             const inD = document.getElementById('profit-input-discount');
@@ -6249,6 +6274,134 @@
         }
       },
 
+      getMarkupRate() {
+        const el = document.getElementById('quote-cost-markup-rate');
+        if (!el) return 30;
+        const raw = Number(el.value);
+        return (!isNaN(raw) && raw >= 0) ? raw : 0;
+      },
+
+      setMarkupRate(rate) {
+        const cleanRate = (!isNaN(Number(rate)) && Number(rate) >= 0) ? Number(rate) : 30;
+        const el = document.getElementById('quote-cost-markup-rate');
+        if (el) el.value = cleanRate;
+        this.updateMarkupHint(cleanRate);
+      },
+
+      updateMarkupHint(rate) {
+        const hintEl = document.getElementById('quote-markup-formula-hint');
+        if (!hintEl) return;
+        const multiplier = (1 + (Number(rate) || 0) / 100).toFixed(2);
+        hintEl.textContent = `成本 × ${multiplier}`;
+      },
+
+      onMarkupRateInput(immediate = false) {
+        const rate = this.getMarkupRate();
+        this.updateMarkupHint(rate);
+        const pId = StateStore.get('activeProject');
+        if (!pId) return;
+        SyncEngine.markInput();
+        if (immediate) {
+          if (Debouncer.timers['save_markup_rate']) {
+            clearTimeout(Debouncer.timers['save_markup_rate']);
+            delete Debouncer.timers['save_markup_rate'];
+          }
+          delete Debouncer.callbacks['save_markup_rate'];
+          this.saveMarkupRateToSheet(true);
+        } else {
+          Debouncer.run('save_markup_rate', () => this.saveMarkupRateToSheet(true), 600, '利潤率');
+        }
+      },
+
+      async saveMarkupRateToSheet(silent = false) {
+        const pId = StateStore.get('activeProject');
+        if (!pId) {
+          if (!silent) Toast.show('請先選擇專案', 'error');
+          return false;
+        }
+        const rate = this.getMarkupRate();
+        this.updateMarkupHint(rate);
+        SaveStatus.setSaving('儲存利潤率至試算表...', 60);
+        try {
+          await ApiQueue.sendRequest('saveCostMarkupRate', {
+            projectId: pId,
+            markupRate: rate
+          });
+          SaveStatus.setSaved(`利潤率 ${rate}% 已寫入試算表`);
+          if (!silent) Toast.show(`已記錄利潤加成 ${rate}% 至試算表`);
+          return true;
+        } catch (err) {
+          SaveStatus.setError('利潤率儲存失敗');
+          if (!silent) Toast.show('儲存利潤率失敗: ' + err.message, 'error');
+          return false;
+        }
+      },
+
+      async importFromCostsWithMarkup(event) {
+        const pId = StateStore.get('activeProject');
+        if (!pId) return Toast.show('請先選擇專案', 'error');
+
+        const costItems = StateStore.state.contractorOcrItems || [];
+        if (costItems.length === 0) {
+          return Toast.show('成本清單目前沒有任何工項可匯入', 'error');
+        }
+
+        const markupRate = this.getMarkupRate();
+        const multiplier = 1 + (markupRate / 100);
+        const btn = event && event.currentTarget ? event.currentTarget : document.getElementById('btn-import-from-cost');
+        const origHtml = btn ? btn.innerHTML : '';
+
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<i data-lucide="loader"></i>';
+          if (typeof RedrawIcons === 'function') RedrawIcons();
+        }
+
+        try {
+          const mappedQuotes = costItems.map((c, idx) => {
+            const qty = Number(c.quantity) || 0;
+            const costUnit = Number(c.unitCost) || 0;
+            const quoteUnit = Math.round(costUnit * multiplier);
+            const subtotal = Math.round(qty * quoteUnit);
+
+            return {
+              _id: 'QT-MAP-' + Date.now() + '-' + idx,
+              category: String(c.category || '').trim() || '綜合工程',
+              spaceName: String(c.spaceName || '').trim() || '全室',
+              itemName: String(c.itemName || '').trim() || '未命名工項',
+              dimensions: '',
+              styleTag: '',
+              remarks: '',
+              images: [],
+              currentImageIdx: 0,
+              quantity: qty,
+              unit: String(c.unit || '').trim() || '式',
+              unitPrice: quoteUnit,
+              subtotal: subtotal
+            };
+          });
+
+          if (!Array.isArray(StateStore.state.quotationTableItems)) {
+            StateStore.state.quotationTableItems = [];
+          }
+          StateStore.state.quotationTableItems = StateStore.state.quotationTableItems.concat(mappedQuotes);
+          this.activeCategoryTab = 'ALL';
+          this.renderTable();
+
+          await this.saveMarkupRateToSheet(true);
+          await this.saveAll(true);
+          Toast.show(`已從成本一對一轉入 ${mappedQuotes.length} 筆報價（成本 × ${multiplier.toFixed(2)}）`);
+        } catch (err) {
+          Toast.show('成本轉報價失敗: ' + err.message, 'error');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+            if (typeof RedrawIcons === 'function') RedrawIcons();
+          }
+        }
+      },
+
       async saveAll(silent = false) {
         const pId = StateStore.get('activeProject');
         if (!pId) {
@@ -8647,6 +8800,7 @@
 
               QuoteManager.activeCategoryTab = 'ALL';
               CostManager.activeCategoryTab = 'ALL';
+              QuoteManager.setMarkupRate(res.costMarkupRate !== undefined ? res.costMarkupRate : 30);
               QuoteManager.init();
               DesignManager.renderMaterialsTable();
               CostManager.init();
@@ -8818,6 +8972,7 @@
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
+        QuoteManager.setMarkupRate(30);
         const inD = document.getElementById('profit-input-discount'); if (inD) inD.value = 0;
         const inF = document.getElementById('profit-input-fee'); if (inF) inF.value = 8;
         const tc = document.getElementById('val-total-cost'); if (tc) tc.textContent = '$0';
