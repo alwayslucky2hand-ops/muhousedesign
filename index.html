@@ -6353,7 +6353,8 @@
         if (markupRate >= 100) {
           return Toast.show('目標毛利率不可大於或等於 100%', 'error');
         }
-        const divisor = Number((1 - (markupRate / 100)).toFixed(4));
+        const marginRatio = 1 - (markupRate / 100);
+        const divisorDisplay = Number(marginRatio.toFixed(4));
         const btn = event && event.currentTarget ? event.currentTarget : document.getElementById('btn-import-from-cost');
         const origHtml = btn ? btn.innerHTML : '';
 
@@ -6367,8 +6368,10 @@
           const mappedQuotes = costItems.map((c, idx) => {
             const qty = Number(c.quantity) || 0;
             const costUnit = Number(c.unitCost) || 0;
-            const quoteUnit = Math.round(costUnit / divisor);
-            const subtotal = Math.round(qty * quoteUnit);
+            const rawUnit = costUnit > 0 ? (costUnit / marginRatio) : 0;
+            const quoteUnit = rawUnit > 0 ? Math.ceil(rawUnit - 1e-9) : 0;
+            const rawSubtotal = qty * quoteUnit;
+            const subtotal = rawSubtotal > 0 ? Math.ceil(rawSubtotal - 1e-9) : 0;
 
             return {
               _id: 'QT-MAP-' + Date.now() + '-' + idx,
@@ -6396,7 +6399,7 @@
 
           await this.saveMarkupRateToSheet(true);
           await this.saveAll(true);
-          Toast.show(`已從成本一對一轉入 ${mappedQuotes.length} 筆報價（成本 ÷ ${divisor}）`);
+          Toast.show(`已從成本一對一轉入 ${mappedQuotes.length} 筆報價（成本 ÷ ${divisorDisplay}，無條件進位）`);
         } catch (err) {
           Toast.show('成本轉報價失敗: ' + err.message, 'error');
         } finally {
