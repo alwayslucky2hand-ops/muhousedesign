@@ -1855,7 +1855,7 @@
             <label for="quote-cost-markup-rate" style="font-size:0.9rem; font-weight:600; letter-spacing:1px; color:var(--text-primary); white-space:nowrap; flex-shrink:0;">利潤</label>
             <div style="display:inline-flex; align-items:center; gap:10px; min-width:0;">
               <div class="quote-markup-input-wrap" style="display:inline-flex; align-items:center; border:1px solid var(--line-dark); background:#FFFFFF; padding:0 10px; height:40px; width:132px; box-sizing:border-box;">
-                <input type="number" id="quote-cost-markup-rate" value="30" min="0" step="1" placeholder="請輸入利潤百分比" oninput="QuoteManager.onMarkupRateInput(false)" onblur="QuoteManager.onMarkupRateInput(true)" style="border:none !important; outline:none !important; width:100%; min-width:0; text-align:right; font-family:'Inter',sans-serif; font-size:0.95rem; font-weight:600; background:transparent !important; padding:6px 4px;">
+                <input type="number" id="quote-cost-markup-rate" value="30" min="0" max="99.9" step="any" placeholder="請輸入目標毛利率百分比" oninput="QuoteManager.onMarkupRateInput(false)" onblur="QuoteManager.onMarkupRateInput(true)" style="border:none !important; outline:none !important; width:100%; min-width:0; text-align:right; font-family:'Inter',sans-serif; font-size:0.95rem; font-weight:600; background:transparent !important; padding:6px 4px;">
                 <span style="font-family:'Inter',sans-serif; font-weight:600; color:var(--text-secondary); margin-left:4px;">%</span>
               </div>
               <button type="button" id="btn-import-from-cost" class="btn btn-primary" onclick="QuoteManager.importFromCostsWithMarkup(event)" title="從成本清單一鍵導入報價" style="width:40px !important; height:40px !important; min-width:40px !important; min-height:40px !important; padding:0 !important; flex-shrink:0;">
@@ -6278,11 +6278,13 @@
         const el = document.getElementById('quote-cost-markup-rate');
         if (!el) return 30;
         const raw = Number(el.value);
-        return (!isNaN(raw) && raw >= 0) ? raw : 0;
+        if (isNaN(raw) || raw < 0) return 0;
+        return Math.min(99.9, raw);
       },
 
       setMarkupRate(rate) {
-        const cleanRate = (!isNaN(Number(rate)) && Number(rate) >= 0) ? Number(rate) : 30;
+        const num = Number(rate);
+        const cleanRate = (!isNaN(num) && num >= 0) ? Math.min(99.9, num) : 30;
         const el = document.getElementById('quote-cost-markup-rate');
         if (el) el.value = cleanRate;
         this.updateMarkupHint(cleanRate);
@@ -6291,8 +6293,9 @@
       updateMarkupHint(rate) {
         const hintEl = document.getElementById('quote-markup-formula-hint');
         if (!hintEl) return;
-        const multiplier = (1 + (Number(rate) || 0) / 100).toFixed(2);
-        hintEl.textContent = `成本 × ${multiplier}`;
+        const safeRate = Math.min(99.9, Math.max(0, Number(rate) || 0));
+        const divisor = Number((1 - (safeRate / 100)).toFixed(4));
+        hintEl.textContent = `成本 ÷ ${divisor}`;
       },
 
       onMarkupRateInput(immediate = false) {
@@ -6328,7 +6331,7 @@
             markupRate: rate
           });
           SaveStatus.setSaved(`利潤率 ${rate}% 已寫入試算表`);
-          if (!silent) Toast.show(`已記錄利潤加成 ${rate}% 至試算表`);
+          if (!silent) Toast.show(`已記錄目標毛利率 ${rate}% 至試算表`);
           return true;
         } catch (err) {
           SaveStatus.setError('利潤率儲存失敗');
@@ -6347,7 +6350,10 @@
         }
 
         const markupRate = this.getMarkupRate();
-        const multiplier = 1 + (markupRate / 100);
+        if (markupRate >= 100) {
+          return Toast.show('目標毛利率不可大於或等於 100%', 'error');
+        }
+        const divisor = Number((1 - (markupRate / 100)).toFixed(4));
         const btn = event && event.currentTarget ? event.currentTarget : document.getElementById('btn-import-from-cost');
         const origHtml = btn ? btn.innerHTML : '';
 
@@ -6361,7 +6367,7 @@
           const mappedQuotes = costItems.map((c, idx) => {
             const qty = Number(c.quantity) || 0;
             const costUnit = Number(c.unitCost) || 0;
-            const quoteUnit = Math.round(costUnit * multiplier);
+            const quoteUnit = Math.round(costUnit / divisor);
             const subtotal = Math.round(qty * quoteUnit);
 
             return {
@@ -6390,7 +6396,7 @@
 
           await this.saveMarkupRateToSheet(true);
           await this.saveAll(true);
-          Toast.show(`已從成本一對一轉入 ${mappedQuotes.length} 筆報價（成本 × ${multiplier.toFixed(2)}）`);
+          Toast.show(`已從成本一對一轉入 ${mappedQuotes.length} 筆報價（成本 ÷ ${divisor}）`);
         } catch (err) {
           Toast.show('成本轉報價失敗: ' + err.message, 'error');
         } finally {
