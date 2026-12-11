@@ -31,12 +31,22 @@
       --touch-target: 40px;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html {
       width: 100%;
       max-width: 100%;
       overflow-x: clip;
+      font-size: 14px !important;
+      -webkit-text-size-adjust: 100% !important;
+      -moz-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+      touch-action: manipulation;
     }
 
      
@@ -45,13 +55,282 @@
       background-color: var(--bg-pure) !important; 
       color: var(--text-primary) !important;
       line-height: 1.6;
-      font-size: 14px;
+      font-size: 14px !important;
       width: 100%;
       max-width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: clip;
-      padding-bottom: 80px;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
       margin: 0;
+    }
+
+     
+    img, svg, iframe, video, canvas, table {
+      max-width: 100%;
+    }
+    button, input, select, textarea, a, label, span, div, p, h1, h2, h3 {
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+    .app-main, .tab-content-panel, .unified-sheet-card, .quote-item-card, .metric-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+    @media (max-width: 1023px) {
+       
+      .item-card-header,
+      .unified-sheet-header,
+      .quote-markup-bar,
+      .project-info-header {
+        flex-wrap: wrap !important;
+        height: auto !important;
+        min-height: 44px;
+      }
+      .quote-markup-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .quote-markup-bar > div {
+        width: 100% !important;
+        justify-content: space-between !important;
+      }
+      .quote-markup-input-wrap {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-height: 44px !important;
+        height: auto !important;
+      }
+      .btn, .pill, .row-icon-btn {
+        min-height: 44px;
+      }
+    }
+
+     
+    .a4-editable-target {
+      outline: none;
+      cursor: text;
+      min-height: 40px;
+      transition: box-shadow 0.18s ease;
+    }
+    .a4-editable-target:hover {
+      box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.16);
+    }
+    .a4-editable-target:focus {
+      box-shadow: inset 0 0 0 1.5px rgba(17, 17, 17, 0.45);
+    }
+    .a4-section-header {
+      outline: none;
+      cursor: text;
+      flex: 0 0 auto;
+    }
+    .a4-section-header:hover {
+      box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.14);
+    }
+    .a4-section-header:focus {
+      box-shadow: inset 0 0 0 1.5px rgba(17, 17, 17, 0.42);
+    }
+    .a4-section-body {
+      outline: none;
+      cursor: text;
+      flex: 0 0 auto;
+      width: 100%;
+      min-height: 24px;
+    }
+    .a4-flow-line {
+      min-height: 1.55em;
+      margin: 0;
+    }
+    .a4-spacer-line {
+      min-height: 1.55em;
+      line-height: 1.55;
+      font-size: 13.5px;
+      margin: 0;
+    }
+    .a4-cover-editable {
+      outline: none;
+      cursor: text;
+    }
+    .a4-cover-editable:focus {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+    }
+    .a4-viewport-container.is-readonly-preview .a4-editable-target,
+    .a4-viewport-container.is-readonly-preview .a4-section-header,
+    .a4-viewport-container.is-readonly-preview .a4-section-body,
+    .a4-viewport-container.is-readonly-preview .a4-cover-editable {
+      cursor: default !important;
+      box-shadow: none !important;
+      user-select: text;
+    }
+
+     
+    @media (max-width: 1023px) {
+      .a4-viewport-container.is-mobile-editing {
+        overflow-x: hidden !important;
+        padding: 12px 8px 45vh 8px !important;
+      }
+      .a4-viewport-container.is-mobile-editing .a4-sheet-frame {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 72dvh;
+        overflow: visible !important;
+      }
+      .a4-viewport-container.is-mobile-editing .a4-sheet {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 72dvh;
+        transform: none !important;
+        overflow: visible !important;
+      }
+      .a4-viewport-container.is-mobile-editing .a4-body-page {
+        padding: 20px 16px 56px 16px !important;
+        font-size: 16px !important;
+        line-height: 1.75 !important;
+        height: auto !important;
+      }
+      .a4-viewport-container.is-mobile-editing .a4-section-body,
+      .a4-viewport-container.is-mobile-editing .a4-section-header {
+        font-size: 16px !important;
+        line-height: 1.75 !important;
+      }
+      .a4-viewport-container.is-mobile-editing .a4-flow-line {
+        font-size: 16px !important;
+        line-height: 1.75 !important;
+      }
+      .a4-viewport-container.is-mobile-editing .a4-spacer-line {
+        display: none !important;
+      }
+      .a4-viewport-container.is-mobile-editing .a4-cover-page {
+        width: 100% !important;
+        height: 460px !important;
+        transform: none !important;
+      }
+      .a4-viewport-container.is-mobile-editing .cover-mid-project-block {
+        top: 210px !important;
+      }
+      .a4-viewport-container.is-mobile-editing .cover-mid-project-title {
+        font-size: 1.55rem !important;
+        padding-right: 20px !important;
+      }
+      .a4-viewport-container.is-mobile-editing .cover-mid-line {
+        width: 65% !important;
+      }
+      .a4-viewport-container.is-mobile-editing .cover-bottom-block {
+        bottom: 28px !important;
+      }
+      .a4-viewport-container.is-mobile-editing .cover-contract-title {
+        font-size: 1.45rem !important;
+        padding-right: 20px !important;
+      }
+      .a4-viewport-container.is-mobile-editing .cover-company-box {
+        padding-right: 20px !important;
+      }
+      .a4-viewport-container.is-mobile-editing .cover-company-name {
+        font-size: 1.15rem !important;
+      }
+    }
+
+     
+    .a4-floating-toolbar {
+      position: fixed;
+      z-index: 10080;
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 8px;
+      max-width: calc(100vw - 20px);
+      background: #FFFFFF;
+      border: 1px solid #111111;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+      user-select: none;
+      -webkit-user-select: none;
+      box-sizing: border-box;
+    }
+    .a4-floating-toolbar.active {
+      display: inline-flex;
+    }
+    .a4-tb-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 4px;
+      border-right: 1px solid #E0E0E0;
+    }
+    .a4-tb-group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+    .a4-tb-icon {
+      width: 26px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #555555;
+      flex-shrink: 0;
+    }
+    .a4-tb-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+    .a4-tb-btn {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0;
+      border: 1px solid transparent;
+      background: #FFFFFF;
+      color: #111111;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .a4-tb-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+    .a4-tb-btn:hover {
+      border-color: #111111;
+      background: #FAFAFA;
+    }
+    .a4-tb-btn.is-active {
+      background: #111111;
+      color: #FFFFFF;
+      border-color: #111111;
+    }
+    .a4-tb-readout {
+      min-width: 32px;
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px !important;
+      font-weight: 600;
+      color: #111111;
+      padding: 0 2px;
+    }
+    @media (max-width: 1023px) {
+      .a4-floating-toolbar {
+        left: 10px !important;
+        right: 10px !important;
+        width: calc(100vw - 20px);
+        justify-content: space-between;
+        padding: 6px;
+      }
+      .a4-tb-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+      }
     }
 
     .brand-serif { font-family: 'Noto Serif TC', serif; }
@@ -389,7 +668,12 @@
       position: fixed;
       top: 0; left: -280px;  
       width: 260px;
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: #FFFFFF;
       border-right: 1px solid var(--line-dark);  
       z-index: 9999;
@@ -1983,6 +2267,9 @@
               <button id="btn-profit-preview-all" class="btn btn-icon-only" style="border-color:var(--line-dark) !important;" onclick="ProfitManager.togglePreviewAll()" title="全部預覽（由上而下檢視所有頁面）">
                 <i data-lucide="layers"></i>
               </button>
+              <button id="btn-profit-reset-edit" class="btn btn-icon-only" onclick="UIConfirm.bind(this, '還原?', () =&gt; ProfitManager.resetEditedPreview())" title="還原為系統自動計算版面">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
               <button id="btn-profit-export-pdf" class="btn btn-primary btn-icon-only" style="display:none;" onclick="ProfitManager.exportPDF()" title="確認並輸出 PDF 存至雲端硬碟">
                 <i data-lucide="file-up"></i>
               </button>
@@ -2115,6 +2402,9 @@
               <div class="preview-action-row">
                 <button id="btn-legal-preview-all" class="btn btn-icon-only" style="border-color:var(--line-dark) !important;" onclick="LegalManager.togglePreviewAll()" title="全部預覽（由上而下檢視所有合約頁面）">
                   <i data-lucide="layers"></i>
+                </button>
+                <button id="btn-legal-reset-edit" class="btn btn-icon-only" onclick="UIConfirm.bind(this, '還原?', () =&gt; LegalManager.resetEditedDocs())" title="還原目前合約為系統預設範本">
+                  <i data-lucide="rotate-ccw"></i>
                 </button>
                 <button id="btn-legal-export-pdf" class="btn btn-primary btn-icon-only" style="display:none;" onclick="LegalManager.exportAllPreviewPdf()" title="確認並輸出完整合約 PDF 存至雲端硬碟">
                   <i data-lucide="file-up"></i>
@@ -2763,17 +3053,113 @@
       init() {}
     };
 
+    
+    const MobileDocsViewport = {
+      initialized: false,
+      activeContainer: null,
+      centerTimer: null,
+
+      isMobile() {
+        return (window.innerWidth || document.documentElement.clientWidth || 1200) < 1024;
+      },
+
+      init() {
+        if (this.initialized) return;
+        this.initialized = true;
+
+        const onViewportChange = () => {
+          if (!this.activeContainer || !this.isMobile()) return;
+          this.scheduleCenterCaret(60);
+        };
+
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', onViewportChange);
+          window.visualViewport.addEventListener('scroll', onViewportChange);
+        }
+        window.addEventListener('resize', onViewportChange);
+      },
+
+      enterEditMode(container) {
+        if (!container || !this.isMobile()) return;
+        this.init();
+        this.activeContainer = container;
+        if (!container.classList.contains('is-mobile-editing')) {
+          container.classList.add('is-mobile-editing');
+          container.querySelectorAll('.a4-sheet-frame, .a4-sheet').forEach(el => {
+            el.style.width = '';
+            el.style.height = '';
+            el.style.transform = '';
+          });
+        }
+        this.scheduleCenterCaret(140);
+      },
+
+      exitEditMode(container, mode) {
+        if (!container) return;
+        if (this.activeContainer === container) {
+          this.activeContainer = null;
+        }
+        if (container.classList.contains('is-mobile-editing')) {
+          container.classList.remove('is-mobile-editing');
+          A4Scaler.fitContainer(container);
+          requestAnimationFrame(() => {
+            A4EditableEngine.reflow(container, mode, true);
+          });
+        }
+      },
+
+      scheduleCenterCaret(delay = 120) {
+        if (this.centerTimer) clearTimeout(this.centerTimer);
+        this.centerTimer = setTimeout(() => {
+          this.centerTimer = null;
+          this.centerActiveCaret();
+        }, delay);
+      },
+
+      
+      centerActiveCaret() {
+        if (!this.isMobile() || !this.activeContainer) return;
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) return;
+        const range = sel.getRangeAt(0);
+        if (!this.activeContainer.contains(range.startContainer)) return;
+
+        let rect = range.getBoundingClientRect();
+        if (!rect || (rect.top === 0 && rect.bottom === 0)) {
+          const el = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+          if (el && el.getBoundingClientRect) rect = el.getBoundingClientRect();
+        }
+        if (!rect || (rect.top === 0 && rect.bottom === 0)) return;
+
+        const vv = window.visualViewport;
+        const visibleTop = vv ? vv.offsetTop : 0;
+        const visibleHeight = vv ? vv.height : window.innerHeight;
+        const targetCenterY = visibleTop + (visibleHeight * 0.48);
+        const caretCenterY = rect.top + ((rect.height || 24) / 2);
+        const deltaY = caretCenterY - targetCenterY;
+
+        if (Math.abs(deltaY) > 18) {
+          window.scrollBy({ top: deltaY, behavior: 'smooth' });
+        }
+      }
+    };
+
     const A4Scaler = {
       fitContainer(container) {
         if (!container) return;
+        if (MobileDocsViewport.isMobile() && container.classList.contains('is-mobile-editing')) {
+          return;
+        }
         const sheets = container.querySelectorAll('.a4-sheet');
         if (sheets.length === 0) return;
-        const isMobile = window.innerWidth < 1024;
+        const vw = Math.min(window.innerWidth || 9999, document.documentElement.clientWidth || 9999);
+        const isMobile = vw < 1024;
         const cs = window.getComputedStyle(container);
         const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-        const rawW = container.clientWidth > 0 ? (container.clientWidth - padX) : (window.innerWidth - (isMobile ? 36 : 64));
-        const availW = Math.max(240, rawW);
-        const scale = Math.min(1, Math.max(0.25, availW / 794));
+        const rectW = container.getBoundingClientRect().width || container.clientWidth;
+        const rawW = rectW > 0 ? (rectW - padX) : (vw - (isMobile ? 24 : 64));
+        const availW = Math.max(220, rawW);
+        const scale = Math.min(1, Math.max(0.24, availW / 794));
 
         sheets.forEach(sheet => {
           let frame = sheet.parentElement;
@@ -2802,6 +3188,1081 @@
       }
     };
     window.addEventListener('resize', () => A4Scaler.fitAll());
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => A4Scaler.fitAll());
+    }
+
+    
+    const A4EditableEngine = {
+      MAX_PAGE_H: 910, 
+      timers: {},
+      isReflowing: false,
+      rafPending: false,
+      pendingDeleteFlag: false,
+
+      isBlankLineEl(el) {
+        if (!el || el.nodeType !== 1) return false;
+        if (el.classList && el.classList.contains('a4-spacer-line')) return true;
+        if (el.querySelector('img, table, input')) return false;
+        const txt = (el.textContent || '').replace(/[\s\u00A0\u200B\uFEFF]+/g, '');
+        return txt.length === 0;
+      },
+
+      isCaretAtStartOf(rootEl) {
+        if (!rootEl) return false;
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return false;
+        const range = sel.getRangeAt(0);
+        if (!rootEl.contains(range.startContainer)) return false;
+        try {
+          const preRange = document.createRange();
+          preRange.selectNodeContents(rootEl);
+          preRange.setEnd(range.startContainer, range.startOffset);
+          const frag = preRange.cloneContents();
+          if (frag.querySelector('img, table, input')) return false;
+          const textBefore = (frag.textContent || '').replace(/[\s\u00A0\u200B\uFEFF]+/g, '');
+          return textBefore.length === 0;
+        } catch (e) {
+          return false;
+        }
+      },
+
+      getGroupKey(sheet) {
+        if (!sheet) return '';
+        return sheet.getAttribute('data-doc-key') || sheet.getAttribute('data-tab-key') || '';
+      },
+
+      
+      partitionHeaderAndBody(bodyPage) {
+        if (!bodyPage) return { headerEl: null, bodyEl: null };
+        let headerEl = bodyPage.querySelector('.a4-section-header');
+        let bodyEl = bodyPage.querySelector('.a4-section-body');
+        if (headerEl && bodyEl) return { headerEl, bodyEl };
+
+        const legacyWrap = bodyPage.firstElementChild;
+        if (!legacyWrap) return { headerEl: null, bodyEl: null };
+
+        headerEl = document.createElement('div');
+        headerEl.className = 'a4-section-header';
+
+        bodyEl = document.createElement('div');
+        bodyEl.className = 'a4-section-body a4-editable-target';
+
+        const children = Array.from(legacyWrap.children);
+        children.forEach((child, idx) => {
+          const isTopTitle = (idx === 0 && /^H[23]$/.test(child.tagName));
+          const isQuoteTopHeader = (idx <= 1 && child.tagName === 'DIV' && (
+            (child.textContent || '').includes('暮川設計有限公司') ||
+            (child.textContent || '').includes('客戶名稱：')
+          ));
+          if (isTopTitle || isQuoteTopHeader) {
+            headerEl.appendChild(child);
+          } else {
+            bodyEl.appendChild(child);
+          }
+        });
+
+        legacyWrap.replaceWith(headerEl, bodyEl);
+        return { headerEl, bodyEl };
+      },
+
+      
+      normalizeBodyIntoAtomicLines(bodyEl) {
+        if (!bodyEl || bodyEl.dataset.normalized === '1') return;
+
+        const mergeLineStyles = (parentStyle, childStyle) => {
+          const pStr = String(parentStyle || '').trim();
+          const cStr = String(childStyle || '').trim();
+          if (!pStr) return cStr;
+          if (!cStr) return pStr;
+          const pPad = pStr.match(/padding-left\s*:\s*([\d.]+)px/i);
+          const cPad = cStr.match(/padding-left\s*:\s*([\d.]+)px/i);
+          let combined = pStr.replace(/;?\s*$/, '; ') + cStr;
+          if (pPad && cPad) {
+            const totalPad = (parseFloat(pPad[1]) || 0) + (parseFloat(cPad[1]) || 0);
+            combined = combined.replace(/padding-left\s*:\s*[\d.]+px/gi, '') + `; padding-left:${totalPad}px;`;
+          }
+          return combined;
+        };
+
+        const flattenBlockToLines = (el, inheritedStyle) => {
+          const curStyle = mergeLineStyles(inheritedStyle, el.getAttribute ? (el.getAttribute('style') || '') : '');
+          const lines = [];
+          let currentLine = document.createElement('div');
+          currentLine.className = 'a4-flow-line';
+          if (curStyle) currentLine.setAttribute('style', curStyle);
+
+          const flushCurrentLine = (forceEmpty = false) => {
+            const hasContent = Array.from(currentLine.childNodes).some(n => {
+              if (n.nodeType === 3) return (n.textContent || '').replace(/[\r\n\t]+/g, '').trim().length > 0;
+              return true;
+            });
+            if (hasContent) {
+              lines.push(currentLine);
+            } else if (forceEmpty) {
+              currentLine.innerHTML = '<br>';
+              lines.push(currentLine);
+            }
+            currentLine = document.createElement('div');
+            currentLine.className = 'a4-flow-line';
+            if (curStyle) currentLine.setAttribute('style', curStyle);
+          };
+
+          Array.from(el.childNodes).forEach(node => {
+            if (node.nodeType === 3) {
+              const cleaned = (node.textContent || '').replace(/[\r\n]+/g, ' ');
+              if (cleaned.trim()) {
+                currentLine.appendChild(document.createTextNode(cleaned));
+              }
+            } else if (node.nodeType === 1) {
+              if (node.tagName === 'BR') {
+                flushCurrentLine(true);
+              } else if (/^(DIV|P)$/.test(node.tagName) && (!node.style || (node.style.display !== 'grid' && node.style.display !== 'flex'))) {
+                flushCurrentLine(false);
+                const subLines = flattenBlockToLines(node, curStyle);
+                subLines.forEach(sl => lines.push(sl));
+              } else {
+                currentLine.appendChild(node.cloneNode(true));
+              }
+            }
+          });
+          flushCurrentLine(false);
+          return lines;
+        };
+
+        const topChildren = Array.from(bodyEl.children);
+        topChildren.forEach(block => {
+          if (/^(H2|H3|TABLE)$/.test(block.tagName)) return;
+          if (block.style && (block.style.display === 'grid' || block.style.display === 'flex')) return;
+          if (block.classList && block.classList.contains('a4-clause-title')) return;
+
+          const hasBr = Boolean(block.querySelector('br'));
+          const hasSubDiv = Array.from(block.children).some(ch => ch.tagName === 'DIV' || ch.tagName === 'P');
+          if (!hasBr && !hasSubDiv) {
+            block.classList.add('a4-flow-line');
+            return;
+          }
+
+          const atomicLines = flattenBlockToLines(block, '');
+          if (atomicLines.length > 0) {
+            const frag = document.createDocumentFragment();
+            atomicLines.forEach(lineEl => frag.appendChild(lineEl));
+            block.replaceWith(frag);
+          }
+        });
+
+        bodyEl.dataset.normalized = '1';
+      },
+
+      ensureFlowLineClasses(bodyEl) {
+        if (!bodyEl) return;
+        Array.from(bodyEl.childNodes).forEach(node => {
+          if (node.nodeType === 3) {
+            if ((node.textContent || '').trim()) {
+              const p = document.createElement('div');
+              p.className = 'a4-flow-line';
+              node.parentNode.insertBefore(p, node);
+              p.appendChild(node);
+            } else {
+              node.remove();
+            }
+          } else if (node.nodeType === 1 && /^(DIV|P)$/.test(node.tagName)) {
+            if (!node.classList.contains('a4-clause-title') && (!node.style || (node.style.display !== 'grid' && node.style.display !== 'flex'))) {
+              node.classList.add('a4-flow-line');
+            }
+          }
+        });
+      },
+
+      getAvailableBodyHeight(bodyPage, headerEl) {
+        const headerH = headerEl ? headerEl.offsetHeight : 0;
+        return Math.max(260, this.MAX_PAGE_H - headerH);
+      },
+
+      bind(container, mode, readOnly = false) {
+        if (!container) return;
+        if (readOnly) {
+          container.classList.add('is-readonly-preview');
+          container.querySelectorAll('[contenteditable]').forEach(el => {
+            el.setAttribute('contenteditable', 'false');
+          });
+          if (typeof A4SelectionToolbar !== 'undefined' && A4SelectionToolbar.hide) {
+            A4SelectionToolbar.hide();
+          }
+          return;
+        }
+        container.classList.remove('is-readonly-preview');
+
+        const sheets = Array.from(container.querySelectorAll('.a4-sheet'));
+        sheets.forEach(sheet => {
+          const cover = sheet.querySelector('.a4-cover-page');
+          if (cover) {
+            cover.querySelectorAll('.cover-mid-project-title, .cover-contract-title').forEach(el => {
+              el.setAttribute('contenteditable', 'true');
+              el.classList.add('a4-cover-editable');
+              if (!el.dataset.editBound) {
+                el.dataset.editBound = '1';
+                el.addEventListener('input', () => this.scheduleSaveOnly(mode));
+                el.addEventListener('blur', () => this.flushSaveOnly(mode));
+              }
+            });
+            return;
+          }
+
+          const bodyPage = sheet.querySelector('.a4-body-page');
+          if (!bodyPage) return;
+
+          const footerEl = bodyPage.querySelector('.a4-page-footer');
+          if (footerEl) footerEl.setAttribute('contenteditable', 'false');
+
+          const { headerEl, bodyEl } = this.partitionHeaderAndBody(bodyPage);
+          if (!bodyEl) return;
+
+          
+          if (headerEl && headerEl.children.length > 0) {
+            if (headerEl.dataset.editingHeader !== '1') {
+              headerEl.setAttribute('contenteditable', 'false');
+            }
+            headerEl.title = '雙擊可獨立編輯此頁標頭';
+            if (!headerEl._headerEventsAttached) {
+              headerEl._headerEventsAttached = true;
+              headerEl.dataset.headerBound = '1';
+              headerEl.addEventListener('dblclick', (e) => {
+                e.stopPropagation();
+                headerEl.dataset.editingHeader = '1';
+                headerEl.setAttribute('contenteditable', 'true');
+                MobileDocsViewport.enterEditMode(container);
+                headerEl.focus();
+                MobileDocsViewport.scheduleCenterCaret(160);
+              });
+              headerEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && this.isCaretAtStartOf(headerEl)) {
+                  e.preventDefault();
+                }
+              });
+              headerEl.addEventListener('input', () => {
+                SyncEngine.markInput();
+                MobileDocsViewport.scheduleCenterCaret(80);
+                this.scheduleSaveOnly(mode);
+              });
+              headerEl.addEventListener('blur', () => {
+                setTimeout(() => {
+                  if (!A4SelectionToolbar.isInteracting) {
+                    delete headerEl.dataset.editingHeader;
+                    headerEl.setAttribute('contenteditable', 'false');
+                    this.flushSaveOnly(mode);
+                    const activeHost = document.activeElement && document.activeElement.closest('.a4-editable-target, .a4-section-header[contenteditable="true"], .a4-cover-editable');
+                    if (!activeHost) MobileDocsViewport.exitEditMode(container, mode);
+                  }
+                }, 160);
+              });
+            }
+          }
+
+          
+          const isFirstMount = !bodyEl._bodyEventsAttached;
+          this.normalizeBodyIntoAtomicLines(bodyEl);
+          this.ensureFlowLineClasses(bodyEl);
+          bodyEl.dataset.lastLineCount = String(bodyEl.children.length);
+          bodyEl.setAttribute('contenteditable', 'true');
+          bodyEl.classList.add('a4-editable-target');
+
+          if (isFirstMount) {
+            bodyEl._bodyEventsAttached = true;
+            bodyEl.dataset.editBound = '1';
+
+            bodyEl.addEventListener('focus', () => {
+              MobileDocsViewport.enterEditMode(container);
+              MobileDocsViewport.scheduleCenterCaret(160);
+            });
+
+            bodyEl.addEventListener('click', () => {
+              MobileDocsViewport.enterEditMode(container);
+              MobileDocsViewport.scheduleCenterCaret(120);
+            });
+
+            bodyEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Backspace' && this.isCaretAtStartOf(bodyEl)) {
+                e.preventDefault();
+                SyncEngine.markInput();
+                this.pullFirstBlockToPrevPage(container, bodyEl, mode);
+                MobileDocsViewport.scheduleCenterCaret(90);
+                return;
+              }
+              if (e.key === 'Backspace' || e.key === 'Delete') {
+                this.pendingDeleteFlag = true;
+                SyncEngine.markInput();
+                MobileDocsViewport.scheduleCenterCaret(90);
+              } else if (e.key === 'Enter') {
+                this.pendingDeleteFlag = false;
+                SyncEngine.markInput();
+                MobileDocsViewport.scheduleCenterCaret(90);
+              }
+            });
+
+            bodyEl.addEventListener('paste', () => {
+              SyncEngine.markInput();
+              requestAnimationFrame(() => {
+                if (!MobileDocsViewport.isMobile() || !container.classList.contains('is-mobile-editing')) {
+                  this.reflow(container, mode, true, bodyEl, false);
+                }
+                MobileDocsViewport.scheduleCenterCaret(120);
+              });
+            });
+
+            bodyEl.addEventListener('input', (e) => {
+              if (this.isReflowing) return;
+              SyncEngine.markInput();
+              const inputType = (e && e.inputType) ? String(e.inputType) : '';
+              const isDeletion = this.pendingDeleteFlag || inputType.startsWith('delete');
+              this.pendingDeleteFlag = false;
+
+              if (!MobileDocsViewport.isMobile() || !container.classList.contains('is-mobile-editing')) {
+                this.reflow(container, mode, false, bodyEl, isDeletion);
+                this.scheduleSaveOnly(mode);
+              } else {
+                this.scheduleSaveOnly(mode);
+              }
+              MobileDocsViewport.scheduleCenterCaret(80);
+            });
+
+            bodyEl.addEventListener('blur', () => {
+              setTimeout(() => {
+                if (!A4SelectionToolbar.isInteracting) {
+                  this.flushSaveOnly(mode);
+                  const activeHost = document.activeElement && document.activeElement.closest('.a4-editable-target, .a4-section-header[contenteditable="true"], .a4-cover-editable');
+                  if (!activeHost) MobileDocsViewport.exitEditMode(container, mode);
+                }
+              }, 160);
+            });
+          }
+        });
+        if (typeof A4SelectionToolbar !== 'undefined' && A4SelectionToolbar.init) {
+          A4SelectionToolbar.init();
+        }
+      },
+
+      scheduleSaveOnly(mode) {
+        const key = 'a4_save_' + mode;
+        if (this.timers[key]) clearTimeout(this.timers[key]);
+        this.timers[key] = setTimeout(() => {
+          delete this.timers[key];
+          this.flushSaveOnly(mode);
+        }, 450);
+      },
+
+      flushSaveOnly(mode) {
+        if (mode === 'legal') {
+          LegalManager.syncEditedDomAndPageNumbers(true);
+        } else if (mode === 'profit') {
+          ProfitManager.syncEditedDomAndPageNumbers(true);
+        }
+      },
+
+      scheduleReflow(container, mode, immediate = false, editedBodyEl = null) {
+        if (!this.rafPending) {
+          this.rafPending = true;
+          requestAnimationFrame(() => {
+            this.rafPending = false;
+            this.reflow(container, mode, false, editedBodyEl, false);
+          });
+        }
+        const key = 'a4_save_' + mode;
+        if (this.timers[key]) clearTimeout(this.timers[key]);
+        this.timers[key] = setTimeout(() => {
+          delete this.timers[key];
+          this.flushSaveOnly(mode);
+        }, immediate ? 120 : 600);
+      },
+
+      
+      pullFirstBlockToPrevPage(container, curBodyEl, mode) {
+        if (!container || !curBodyEl || this.isReflowing) return;
+        const curSheet = curBodyEl.closest('.a4-sheet');
+        if (!curSheet) return;
+
+        const sheets = Array.from(container.querySelectorAll('.a4-sheet'));
+        const idx = sheets.indexOf(curSheet);
+        if (idx <= 0) return;
+
+        const prevSheet = sheets[idx - 1];
+        if (!prevSheet || prevSheet.querySelector('.a4-cover-page')) return;
+
+        const curKey = this.getGroupKey(curSheet);
+        const prevKey = this.getGroupKey(prevSheet);
+        if (curKey && prevKey && curKey !== prevKey) return;
+
+        const prevBodyPage = prevSheet.querySelector('.a4-body-page');
+        const prevHeader = prevBodyPage?.querySelector('.a4-section-header');
+        const prevBodyEl = prevBodyPage?.querySelector('.a4-section-body');
+        if (!prevBodyEl) return;
+
+        
+        if (curBodyEl.firstElementChild && this.isBlankLineEl(curBodyEl.firstElementChild)) {
+          curBodyEl.firstElementChild.remove();
+          if (curBodyEl.firstElementChild) {
+            this.focusMovedElementIfNeeded(curBodyEl.firstElementChild, true);
+          } else if (prevBodyEl.lastElementChild) {
+            this.focusMovedElementIfNeeded(prevBodyEl.lastElementChild, true, true);
+          }
+          this.reflow(container, mode, false, curBodyEl, true);
+          this.scheduleSaveOnly(mode);
+          return;
+        }
+
+        const firstBlock = curBodyEl.firstElementChild;
+        if (!firstBlock) return;
+
+        const prevMaxH = this.getAvailableBodyHeight(prevBodyPage, prevHeader);
+        const blockH = firstBlock.offsetHeight || 24;
+
+        
+        if (prevBodyEl.scrollHeight + blockH <= prevMaxH - 2) {
+          this.isReflowing = true;
+          try {
+            prevBodyEl.appendChild(firstBlock);
+            this.focusMovedElementIfNeeded(firstBlock, true);
+          } finally {
+            this.isReflowing = false;
+          }
+          this.reflow(container, mode, false, prevBodyEl, true);
+          this.scheduleSaveOnly(mode);
+          return;
+        }
+
+        
+        const prevLast = prevBodyEl.lastElementChild;
+        if (prevLast && !/^(TABLE)$/.test(prevLast.tagName) && !/^(TABLE)$/.test(firstBlock.tagName)) {
+          this.isReflowing = true;
+          try {
+            const sel = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(prevLast);
+            range.collapse(false);
+
+            while (firstBlock.firstChild) {
+              prevLast.appendChild(firstBlock.firstChild);
+            }
+            firstBlock.remove();
+
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+            prevLast.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          } finally {
+            this.isReflowing = false;
+          }
+          this.reflow(container, mode, false, prevBodyEl, true);
+          this.scheduleSaveOnly(mode);
+        }
+      },
+
+      splitBlockAtBoundary(block, bodyEl, maxBodyH) {
+        const html = block.innerHTML || '';
+        const brParts = html.split(/<br\s*\/?>/i);
+        if (brParts.length > 1) {
+          const topClone = block.cloneNode(false);
+          const botClone = block.cloneNode(false);
+          let splitIdx = brParts.length - 1;
+          while (splitIdx > 1) {
+            block.innerHTML = brParts.slice(0, splitIdx).join('<br>');
+            if (bodyEl.scrollHeight <= maxBodyH) break;
+            splitIdx--;
+          }
+          topClone.innerHTML = brParts.slice(0, splitIdx).join('<br>');
+          botClone.innerHTML = brParts.slice(splitIdx).join('<br>');
+          block.innerHTML = html;
+          return [topClone, botClone];
+        }
+
+        const txt = block.textContent || '';
+        if (txt.length > 18) {
+          let low = 1;
+          let high = txt.length - 1;
+          let best = 1;
+          while (low <= high) {
+            const mid = Math.floor((low + high) / 2);
+            block.textContent = txt.slice(0, mid);
+            if (bodyEl.scrollHeight <= maxBodyH) {
+              best = mid;
+              low = mid + 1;
+            } else {
+              high = mid - 1;
+            }
+          }
+          const topClone = block.cloneNode(false);
+          topClone.textContent = txt.slice(0, best);
+          const botClone = block.cloneNode(false);
+          botClone.textContent = txt.slice(best);
+          block.textContent = txt;
+          return [topClone, botClone];
+        }
+        return null;
+      },
+
+      createPageAfter(refSheet) {
+        const newSheet = document.createElement('div');
+        newSheet.className = 'a4-sheet';
+        newSheet.setAttribute('data-auto-extended', '1');
+        const docKey = refSheet.getAttribute('data-doc-key');
+        const tabKey = refSheet.getAttribute('data-tab-key');
+        const tabTitle = refSheet.getAttribute('data-tab-title');
+        if (docKey) newSheet.setAttribute('data-doc-key', docKey);
+        if (tabKey) newSheet.setAttribute('data-tab-key', tabKey);
+        if (tabTitle) newSheet.setAttribute('data-tab-title', tabTitle);
+
+        const refHeader = refSheet.querySelector('.a4-section-header');
+        let clonedHeaderHtml = '';
+        if (refHeader && refHeader.innerHTML.trim()) {
+          const hClone = refHeader.cloneNode(true);
+          delete hClone.dataset.headerBound;
+          delete hClone.dataset.editingHeader;
+          hClone.setAttribute('contenteditable', 'false');
+          const titleEl = hClone.querySelector('h2, h3');
+          if (titleEl) {
+            const cleanTitle = titleEl.textContent.replace(/（續.*）$/, '').trim();
+            titleEl.textContent = `${cleanTitle}（續）`;
+          }
+          clonedHeaderHtml = hClone.outerHTML;
+        } else {
+          clonedHeaderHtml = '<div class="a4-section-header" contenteditable="false"></div>';
+        }
+
+        newSheet.innerHTML = `
+          <div class="a4-body-page">
+            ${clonedHeaderHtml}
+            <div class="a4-section-body a4-editable-target" data-normalized="1"></div>
+            <div class="a4-page-footer" contenteditable="false">— 第 1 頁，共 1 頁 —</div>
+          </div>
+        `;
+        const refFrame = refSheet.parentElement && refSheet.parentElement.classList.contains('a4-sheet-frame')
+          ? refSheet.parentElement
+          : refSheet;
+        refFrame.parentNode.insertBefore(newSheet, refFrame.nextSibling);
+        return newSheet;
+      },
+
+      isBodyEmpty(bodyEl) {
+        if (!bodyEl) return true;
+        const text = (bodyEl.textContent || '').replace(/[\s\u00A0\u200B\uFEFF]+/g, '').trim();
+        const hasImg = Boolean(bodyEl.querySelector('img'));
+        return !text && !hasImg;
+      },
+
+      // 自動減頁：當末尾頁面因內容往上遞補而變為全空時，自動移除空頁並更新頁碼
+      cleanupEmptyTrailingPages(container) {
+        const sheets = Array.from(container.querySelectorAll('.a4-sheet'));
+        let removed = false;
+        for (let i = sheets.length - 1; i >= 1; i--) {
+          const sheet = sheets[i];
+          if (sheet.querySelector('.a4-cover-page')) continue;
+          const prevSheet = sheets[i - 1];
+          const curKey = this.getGroupKey(sheet);
+          const prevKey = this.getGroupKey(prevSheet);
+          if (curKey && prevKey && curKey !== prevKey) continue;
+
+          const bodyEl = sheet.querySelector('.a4-section-body');
+          const isTrailingInGroup = (i === sheets.length - 1) || (this.getGroupKey(sheets[i + 1]) !== curKey);
+          const isAutoExt = sheet.getAttribute('data-auto-extended') === '1';
+
+          if ((isAutoExt || isTrailingInGroup) && this.isBodyEmpty(bodyEl)) {
+            const frame = sheet.parentElement && sheet.parentElement.classList.contains('a4-sheet-frame')
+              ? sheet.parentElement
+              : sheet;
+            frame.remove();
+            removed = true;
+          }
+        }
+        return removed;
+      },
+
+      focusMovedElementIfNeeded(movedEl, hadCaretInside, collapseToEnd = false) {
+        if (!hadCaretInside || !movedEl) return;
+        try {
+          const sel = window.getSelection();
+          if (!sel) return;
+          const range = document.createRange();
+          if (collapseToEnd) {
+            range.selectNodeContents(movedEl);
+            range.collapse(false);
+          } else if (movedEl.firstChild && movedEl.firstChild.nodeType === 3) {
+            range.setStart(movedEl.firstChild, 0);
+            range.collapse(true);
+          } else {
+            range.setStart(movedEl, 0);
+            range.collapse(true);
+          }
+          sel.removeAllRanges();
+          sel.addRange(range);
+          movedEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } catch (e) {}
+      },
+
+      reflow(container, mode, isSave = false, editedBodyEl = null, isDeletion = false) {
+        if (!container || this.isReflowing) return;
+        this.isReflowing = true;
+
+        try {
+          const sel = window.getSelection();
+          const activeCaretNode = (sel && sel.rangeCount > 0) ? sel.anchorNode : null;
+          let changed = false;
+          let createdPagesCount = 0;
+
+          
+          let sheets = Array.from(container.querySelectorAll('.a4-sheet'));
+          for (let i = 0; i < sheets.length; i++) {
+            const sheet = sheets[i];
+            if (sheet.querySelector('.a4-cover-page')) continue;
+            const bodyPage = sheet.querySelector('.a4-body-page');
+            const headerEl = bodyPage?.querySelector('.a4-section-header');
+            const bodyEl = bodyPage?.querySelector('.a4-section-body');
+            if (!bodyEl) continue;
+
+            this.ensureFlowLineClasses(bodyEl);
+            const maxBodyH = this.getAvailableBodyHeight(bodyPage, headerEl);
+
+            let guard = 0;
+            while (bodyEl.scrollHeight > maxBodyH && guard < 40) {
+              guard++;
+              const curKey = this.getGroupKey(sheet);
+              let targetNextSheet = sheets[i + 1];
+              const nextKey = this.getGroupKey(targetNextSheet);
+
+              if (!targetNextSheet || targetNextSheet.querySelector('.a4-cover-page') || (curKey && nextKey && curKey !== nextKey)) {
+                if (createdPagesCount >= 8) break;
+                targetNextSheet = this.createPageAfter(sheet);
+                createdPagesCount++;
+                sheets = Array.from(container.querySelectorAll('.a4-sheet'));
+              }
+
+              const nextBodyPage = targetNextSheet.querySelector('.a4-body-page');
+              if (nextBodyPage) this.partitionHeaderAndBody(nextBodyPage);
+              const nextBodyEl = nextBodyPage?.querySelector('.a4-section-body');
+              if (!nextBodyEl) break;
+
+              const children = Array.from(bodyEl.children);
+              if (children.length > 1) {
+                const lastEl = children[children.length - 1];
+                const caretWasInLast = activeCaretNode ? lastEl.contains(activeCaretNode) : false;
+
+                if (lastEl.tagName === 'TABLE') {
+                  const tbody = lastEl.querySelector('tbody');
+                  const rows = tbody ? Array.from(tbody.querySelectorAll('tr')) : [];
+                  if (rows.length > 1) {
+                    let nextTable = nextBodyEl.querySelector('table');
+                    if (!nextTable) {
+                      nextTable = lastEl.cloneNode(false);
+                      const thead = lastEl.querySelector('thead');
+                      if (thead) nextTable.appendChild(thead.cloneNode(true));
+                      const newTbody = document.createElement('tbody');
+                      nextTable.appendChild(newTbody);
+                      nextBodyEl.insertBefore(nextTable, nextBodyEl.firstChild);
+                    }
+                    const targetTbody = nextTable.querySelector('tbody') || nextTable;
+                    const movedRow = rows[rows.length - 1];
+                    targetTbody.insertBefore(movedRow, targetTbody.firstChild);
+                    this.focusMovedElementIfNeeded(movedRow, caretWasInLast);
+                    changed = true;
+                    continue;
+                  }
+                }
+
+                nextBodyEl.insertBefore(lastEl, nextBodyEl.firstChild);
+                this.focusMovedElementIfNeeded(lastEl, caretWasInLast);
+                changed = true;
+              } else if (children.length === 1) {
+                const singleEl = children[0];
+                const caretWasInSingle = activeCaretNode ? singleEl.contains(activeCaretNode) : false;
+                const splitPair = this.splitBlockAtBoundary(singleEl, bodyEl, maxBodyH);
+                if (splitPair) {
+                  bodyEl.replaceChild(splitPair[0], singleEl);
+                  nextBodyEl.insertBefore(splitPair[1], nextBodyEl.firstChild);
+                  this.focusMovedElementIfNeeded(splitPair[1], caretWasInSingle);
+                  changed = true;
+                } else {
+                  break;
+                }
+              } else {
+                break;
+              }
+            }
+          }
+
+          
+          const prevCount = editedBodyEl ? Number(editedBodyEl.dataset.lastLineCount || editedBodyEl.children.length) : 0;
+          const curCount = editedBodyEl ? editedBodyEl.children.length : 0;
+          const hasDeletedLines = isDeletion || (editedBodyEl && curCount < prevCount);
+
+          if (hasDeletedLines) {
+            sheets = Array.from(container.querySelectorAll('.a4-sheet'));
+            const editedSheet = editedBodyEl ? editedBodyEl.closest('.a4-sheet') : null;
+            const startIdx = editedSheet ? Math.max(0, sheets.indexOf(editedSheet)) : 0;
+
+            for (let i = startIdx; i < sheets.length - 1; i++) {
+              const curSheet = sheets[i];
+              const nextSheet = sheets[i + 1];
+              if (!curSheet || !nextSheet) continue;
+              if (curSheet.querySelector('.a4-cover-page') || nextSheet.querySelector('.a4-cover-page')) continue;
+
+              const curKey = this.getGroupKey(curSheet);
+              const nextKey = this.getGroupKey(nextSheet);
+              if (curKey && nextKey && curKey !== nextKey) continue;
+
+              const curBodyPage = curSheet.querySelector('.a4-body-page');
+              const curHeader = curBodyPage?.querySelector('.a4-section-header');
+              const curBodyEl = curBodyPage?.querySelector('.a4-section-body');
+              const nextBodyEl = nextSheet.querySelector('.a4-section-body');
+              if (!curBodyEl || !nextBodyEl) continue;
+
+              const maxH = this.getAvailableBodyHeight(curBodyPage, curHeader);
+              let pullGuard = 0;
+
+              while (nextBodyEl.firstElementChild && pullGuard < 60) {
+                pullGuard++;
+                const candidate = nextBodyEl.firstElementChild;
+
+                
+                if (candidate.tagName === 'TABLE' && curBodyEl.lastElementChild && curBodyEl.lastElementChild.tagName === 'TABLE') {
+                  const nextTbody = candidate.querySelector('tbody');
+                  const nextRows = nextTbody ? Array.from(nextTbody.querySelectorAll('tr')) : [];
+                  if (nextRows.length > 0) {
+                    const curTbody = curBodyEl.lastElementChild.querySelector('tbody') || curBodyEl.lastElementChild;
+                    const firstRow = nextRows[0];
+                    curTbody.appendChild(firstRow);
+                    if (curBodyEl.scrollHeight <= maxH - 2) {
+                      if (nextRows.length === 1) candidate.remove();
+                      changed = true;
+                      continue;
+                    } else {
+                      nextTbody.insertBefore(firstRow, nextTbody.firstChild);
+                      break;
+                    }
+                  }
+                }
+
+                const candH = candidate.offsetHeight || 24;
+                if (curBodyEl.scrollHeight + candH <= maxH - 2) {
+                  curBodyEl.appendChild(candidate);
+                  changed = true;
+                } else {
+                  break;
+                }
+              }
+            }
+          }
+
+          
+          Array.from(container.querySelectorAll('.a4-section-body')).forEach(b => {
+            b.dataset.lastLineCount = String(b.children.length);
+          });
+
+          if (this.cleanupEmptyTrailingPages(container)) {
+            changed = true;
+          }
+
+          
+          this.bind(container, mode);
+          if (changed || isSave) {
+            if (mode === 'legal') {
+              LegalManager.syncEditedDomAndPageNumbers(false);
+            } else if (mode === 'profit') {
+              ProfitManager.syncEditedDomAndPageNumbers(false);
+            }
+          }
+          A4Scaler.fitContainer(container);
+        } finally {
+          this.isReflowing = false;
+        }
+      }
+    };
+
+    
+    const A4SelectionToolbar = {
+      el: null,
+      initialized: false,
+      isInteracting: false,
+      savedRange: null,
+      activeContainer: null,
+      activeMode: 'legal',
+
+      init() {
+        if (this.initialized) return;
+        this.initialized = true;
+
+        const bar = document.createElement('div');
+        bar.id = 'a4-floating-toolbar';
+        bar.className = 'a4-floating-toolbar';
+        bar.innerHTML = `
+          <div class="a4-tb-group">
+            <button type="button" class="a4-tb-btn" id="a4-tb-bold" data-action="bold" title="粗體"><i data-lucide="bold"></i></button>
+            <button type="button" class="a4-tb-btn" id="a4-tb-italic" data-action="italic" title="斜體"><i data-lucide="italic"></i></button>
+          </div>
+          <div class="a4-tb-group">
+            <span class="a4-tb-icon" title="字體大小"><i data-lucide="type"></i></span>
+            <button type="button" class="a4-tb-btn" data-action="fontSizeDec" title="縮小字體"><i data-lucide="minus"></i></button>
+            <span class="a4-tb-readout" id="a4-tb-val-size">13.5</span>
+            <button type="button" class="a4-tb-btn" data-action="fontSizeInc" title="放大字體"><i data-lucide="plus"></i></button>
+          </div>
+          <div class="a4-tb-group">
+            <span class="a4-tb-icon" title="文字間距"><i data-lucide="move-horizontal"></i></span>
+            <button type="button" class="a4-tb-btn" data-action="spacingDec" title="縮小字距"><i data-lucide="minus"></i></button>
+            <span class="a4-tb-readout" id="a4-tb-val-spacing">0</span>
+            <button type="button" class="a4-tb-btn" data-action="spacingInc" title="加大字距"><i data-lucide="plus"></i></button>
+          </div>
+          <div class="a4-tb-group">
+            <span class="a4-tb-icon" title="段落行高"><i data-lucide="chevrons-up-down"></i></span>
+            <button type="button" class="a4-tb-btn" data-action="lineHeightDec" title="縮小行高"><i data-lucide="minus"></i></button>
+            <span class="a4-tb-readout" id="a4-tb-val-lh">1.65</span>
+            <button type="button" class="a4-tb-btn" data-action="lineHeightInc" title="加大行高"><i data-lucide="plus"></i></button>
+          </div>
+        `;
+        document.body.appendChild(bar);
+        this.el = bar;
+        if (typeof RedrawIcons === 'function') RedrawIcons();
+
+        bar.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          this.isInteracting = true;
+        });
+
+        bar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.a4-tb-btn');
+          if (!btn) return;
+          e.preventDefault();
+          const action = btn.getAttribute('data-action');
+          this.executeAction(action);
+          setTimeout(() => { this.isInteracting = false; }, 80);
+        });
+
+        document.addEventListener('selectionchange', () => this.handleSelectionChange());
+        document.addEventListener('pointerup', () => setTimeout(() => this.handleSelectionChange(), 20));
+        window.addEventListener('scroll', () => {
+          if (this.el && this.el.classList.contains('active')) this.positionToolbar();
+        }, true);
+      },
+
+      getEditableHost(node) {
+        if (!node) return null;
+        const el = node.nodeType === 3 ? node.parentElement : node;
+        return el ? el.closest('.a4-editable-target, .a4-section-header[contenteditable="true"], .a4-cover-editable') : null;
+      },
+
+      handleSelectionChange() {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+          if (!this.isInteracting) this.hide();
+          return;
+        }
+        const range = sel.getRangeAt(0);
+        const text = range.toString();
+        if (!text || !text.trim()) {
+          if (!this.isInteracting) this.hide();
+          return;
+        }
+        const host = this.getEditableHost(range.commonAncestorContainer);
+        if (!host) {
+          if (!this.isInteracting) this.hide();
+          return;
+        }
+
+        this.savedRange = range.cloneRange();
+        const container = host.closest('#legal-preview-canvas, #quote-preview-container');
+        this.activeContainer = container;
+        this.activeMode = (container && container.id === 'quote-preview-container') ? 'profit' : 'legal';
+
+        this.syncReadoutsFromRange(range);
+        this.show();
+        this.positionToolbar();
+      },
+
+      show() {
+        if (this.el) this.el.classList.add('active');
+      },
+
+      hide() {
+        if (this.el) this.el.classList.remove('active');
+      },
+
+      positionToolbar() {
+        if (!this.el || !this.savedRange) return;
+        const rect = this.savedRange.getBoundingClientRect();
+        if (!rect || (rect.width === 0 && rect.height === 0)) return;
+
+        const barH = this.el.offsetHeight || 48;
+        const barW = this.el.offsetWidth || 360;
+        const margin = 10;
+
+        let top = rect.top - barH - margin;
+        if (top < 12) {
+          top = Math.min(window.innerHeight - barH - 12, rect.bottom + margin);
+        }
+        let left = rect.left + (rect.width / 2) - (barW / 2);
+        left = Math.max(10, Math.min(window.innerWidth - barW - 10, left));
+
+        this.el.style.top = Math.round(top) + 'px';
+        this.el.style.left = Math.round(left) + 'px';
+      },
+
+      getEnclosingBlock(node) {
+        let el = node && node.nodeType === 3 ? node.parentElement : node;
+        while (el && !el.classList.contains('a4-editable-target') && !el.classList.contains('a4-cover-editable')) {
+          if (/^(DIV|P|TD|TH|LI|H1|H2|H3|H4)$/.test(el.tagName)) {
+            return el;
+          }
+          el = el.parentElement;
+        }
+        return el;
+      },
+
+      syncReadoutsFromRange(range) {
+        const anchorEl = range.startContainer.nodeType === 3
+          ? range.startContainer.parentElement
+          : range.startContainer;
+        if (!anchorEl) return;
+
+        const cs = window.getComputedStyle(anchorEl);
+        const fontSizePx = parseFloat(cs.fontSize) || 13.5;
+        const letterSpacingPx = cs.letterSpacing === 'normal' ? 0 : (parseFloat(cs.letterSpacing) || 0);
+
+        const blockEl = this.getEnclosingBlock(anchorEl) || anchorEl;
+        const bcs = window.getComputedStyle(blockEl);
+        const bFontSize = parseFloat(bcs.fontSize) || fontSizePx;
+        const rawLh = bcs.lineHeight === 'normal'
+          ? 1.65
+          : (parseFloat(bcs.lineHeight) / Math.max(1, bFontSize));
+
+        const sizeEl = document.getElementById('a4-tb-val-size');
+        const spEl = document.getElementById('a4-tb-val-spacing');
+        const lhEl = document.getElementById('a4-tb-val-lh');
+        if (sizeEl) sizeEl.textContent = String(Number(fontSizePx.toFixed(1)));
+        if (spEl) spEl.textContent = String(Number(letterSpacingPx.toFixed(1)));
+        if (lhEl) lhEl.textContent = String(Number(rawLh.toFixed(2)));
+
+        const boldBtn = document.getElementById('a4-tb-bold');
+        const italicBtn = document.getElementById('a4-tb-italic');
+        if (boldBtn) boldBtn.classList.toggle('is-active', document.queryCommandState('bold'));
+        if (italicBtn) italicBtn.classList.toggle('is-active', document.queryCommandState('italic'));
+      },
+
+      restoreSelection() {
+        if (!this.savedRange) return null;
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(this.savedRange);
+        return sel.getRangeAt(0);
+      },
+
+      applyInlineStyleToSelection(styleKey, computeNextVal) {
+        const range = this.restoreSelection();
+        if (!range || range.collapsed) return;
+
+        const anchorEl = range.startContainer.nodeType === 3
+          ? range.startContainer.parentElement
+          : range.startContainer;
+        const cs = window.getComputedStyle(anchorEl);
+        const curVal = styleKey === 'fontSize'
+          ? (parseFloat(cs.fontSize) || 13.5)
+          : (cs.letterSpacing === 'normal' ? 0 : (parseFloat(cs.letterSpacing) || 0));
+        const nextVal = computeNextVal(curVal);
+
+        
+        const parentSpan = anchorEl && anchorEl.tagName === 'SPAN' && anchorEl.classList.contains('a4-inline-fmt')
+          ? anchorEl
+          : null;
+        if (parentSpan && parentSpan.textContent.trim() === range.toString().trim()) {
+          parentSpan.style[styleKey] = nextVal + 'px';
+          const newRange = document.createRange();
+          newRange.selectNodeContents(parentSpan);
+          this.savedRange = newRange;
+          this.restoreSelection();
+          return;
+        }
+
+        const span = document.createElement('span');
+        span.className = 'a4-inline-fmt';
+        span.style[styleKey] = nextVal + 'px';
+
+        const extracted = range.extractContents();
+        extracted.querySelectorAll('span.a4-inline-fmt').forEach(inner => {
+          inner.style[styleKey] = '';
+        });
+        span.appendChild(extracted);
+        range.insertNode(span);
+
+        const updatedRange = document.createRange();
+        updatedRange.selectNodeContents(span);
+        this.savedRange = updatedRange;
+        this.restoreSelection();
+      },
+
+      applyParagraphLineHeight(delta) {
+        const range = this.restoreSelection();
+        if (!range) return;
+
+        const blocks = new Set();
+        const startBlock = this.getEnclosingBlock(range.startContainer);
+        const endBlock = this.getEnclosingBlock(range.endContainer);
+        if (startBlock) blocks.add(startBlock);
+        if (endBlock) blocks.add(endBlock);
+
+        if (this.activeContainer) {
+          this.activeContainer.querySelectorAll('div, p, td, th, li, h2, h3').forEach(el => {
+            if (range.intersectsNode(el) && !el.querySelector('div, p, table')) {
+              blocks.add(el);
+            }
+          });
+        }
+
+        blocks.forEach(block => {
+          const bcs = window.getComputedStyle(block);
+          const fz = parseFloat(bcs.fontSize) || 13.5;
+          const curLh = block.style.lineHeight
+            ? parseFloat(block.style.lineHeight)
+            : (bcs.lineHeight === 'normal' ? 1.65 : (parseFloat(bcs.lineHeight) / Math.max(1, fz)));
+          const nextLh = Math.min(3.2, Math.max(1.0, Number((curLh + delta).toFixed(2))));
+          block.style.lineHeight = String(nextLh);
+        });
+      },
+
+      executeAction(action) {
+        const range = this.restoreSelection();
+        if (!range) return;
+
+        if (action === 'bold') {
+          document.execCommand('bold', false, null);
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0) this.savedRange = sel.getRangeAt(0).cloneRange();
+        } else if (action === 'italic') {
+          document.execCommand('italic', false, null);
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0) this.savedRange = sel.getRangeAt(0).cloneRange();
+        } else if (action === 'fontSizeInc') {
+          this.applyInlineStyleToSelection('fontSize', cur => Math.min(48, Number((cur + 1).toFixed(1))));
+        } else if (action === 'fontSizeDec') {
+          this.applyInlineStyleToSelection('fontSize', cur => Math.max(9, Number((cur - 1).toFixed(1))));
+        } else if (action === 'spacingInc') {
+          this.applyInlineStyleToSelection('letterSpacing', cur => Math.min(12, Number((cur + 0.5).toFixed(1))));
+        } else if (action === 'spacingDec') {
+          this.applyInlineStyleToSelection('letterSpacing', cur => Math.max(-1, Number((cur - 0.5).toFixed(1))));
+        } else if (action === 'lineHeightInc') {
+          this.applyParagraphLineHeight(0.1);
+        } else if (action === 'lineHeightDec') {
+          this.applyParagraphLineHeight(-0.1);
+        }
+
+        if (this.savedRange) {
+          this.syncReadoutsFromRange(this.savedRange);
+          this.positionToolbar();
+        }
+
+        if (this.activeContainer) {
+          SyncEngine.markInput();
+          A4EditableEngine.reflow(this.activeContainer, this.activeMode, true);
+          this.positionToolbar();
+        }
+      }
+    };
 
     const AutoResizeTextarea = {
       fit(el) {
@@ -6580,6 +8041,8 @@
       },
 
       currentPageIdx: 0,
+      prevPageIdxBeforeAll: 0,
+      prevTabKeyBeforeAll: 'summary',
       allPages: [],
       isPreviewAll: false,
 
@@ -6587,11 +8050,26 @@
         if (!this.allPages || this.allPages.length === 0) {
           return Toast.show('目前無報價預覽頁面', 'info');
         }
-        this.isPreviewAll = !this.isPreviewAll;
-        this.showCurrentPage();
         const container = document.getElementById('quote-preview-container');
-        if (this.isPreviewAll && container) {
-          container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!this.isPreviewAll) {
+          if (container) {
+            MobileDocsViewport.exitEditMode(container, 'profit');
+            this.syncEditedDomAndPageNumbers(false);
+          }
+          this.prevPageIdxBeforeAll = this.currentPageIdx;
+          this.prevTabKeyBeforeAll = (this.allPages[this.currentPageIdx] && this.allPages[this.currentPageIdx].tabKey) || 'summary';
+          this.isPreviewAll = true;
+          this.showCurrentPage();
+          if (container) {
+            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } else {
+          this.isPreviewAll = false;
+          const restoredIdx = this.allPages.findIndex(p => p.tabKey === this.prevTabKeyBeforeAll);
+          this.currentPageIdx = restoredIdx !== -1
+            ? restoredIdx
+            : Math.min(Math.max(0, this.prevPageIdxBeforeAll || 0), this.allPages.length - 1);
+          this.showCurrentPage();
         }
       },
 
@@ -6670,25 +8148,146 @@
             </button>
           `).join('');
         }
+        const btnReset = document.getElementById('btn-profit-reset-edit');
         if (btnPreviewAll) {
           btnPreviewAll.classList.toggle('btn-primary', this.isPreviewAll);
-          btnPreviewAll.innerHTML = `<i data-lucide="${this.isPreviewAll ? 'minimize-2' : 'layers'}"></i>`;
-          btnPreviewAll.title = this.isPreviewAll ? '返回單頁籤預覽' : '全部預覽（由上而下檢視所有頁面）';
+          btnPreviewAll.innerHTML = `<i data-lucide="${this.isPreviewAll ? 'undo-2' : 'layers'}"></i>`;
+          btnPreviewAll.title = this.isPreviewAll ? '返回原頁籤編輯狀態' : '全部預覽（唯讀檢視所有頁面）';
+        }
+        if (btnReset) {
+          btnReset.style.display = this.isPreviewAll ? 'none' : 'inline-flex';
         }
         if (btnExport) {
           btnExport.style.display = this.isPreviewAll ? 'inline-flex' : 'none';
         }
-        container.innerHTML = renderList.map(({ page: tp, globalIdx }) => `
-          <div class="a4-sheet">
-            <div class="a4-body-page">
-              <div>${tp.bodyHtml}</div>
-              <div class="a4-page-footer">— 第 ${globalIdx + 1} 頁，共 ${totalPages} 頁 —</div>
+        if (this.isPreviewAll && this.editedTabHtmlMap && Object.keys(this.editedTabHtmlMap).length > 0) {
+          container.innerHTML = this.buildMergedAllPagesHtml();
+        } else if (!this.isPreviewAll && this.editedTabHtmlMap && this.editedTabHtmlMap[activeTabKey]) {
+          container.innerHTML = this.editedTabHtmlMap[activeTabKey];
+        } else {
+          container.innerHTML = renderList.map(({ page: tp, globalIdx }) => `
+            <div class="a4-sheet" data-tab-key="${AudioManager.escapeHtml(tp.tabKey)}" data-tab-title="${AudioManager.escapeHtml(tp.tabTitle)}">
+              <div class="a4-body-page">
+                <div>${tp.bodyHtml}</div>
+                <div class="a4-page-footer">— 第 ${globalIdx + 1} 頁，共 ${totalPages} 頁 —</div>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `).join('');
+        }
+        A4EditableEngine.bind(container, 'profit', this.isPreviewAll);
         A4Scaler.fitContainer(container);
         RedrawIcons();
         container.scrollTop = 0;
+      },
+
+      editedPagesHtml: '',
+
+      editedTabHtmlMap: {},
+
+      syncEditedDomAndPageNumbers(shouldPersist = false) {
+        const container = document.getElementById('quote-preview-container');
+        const indicator = document.getElementById('profit-page-indicator');
+        if (!container) return;
+        const sheets = Array.from(container.querySelectorAll('.a4-sheet'));
+        const total = sheets.length;
+        sheets.forEach((sh, idx) => {
+          const footer = sh.querySelector('.a4-page-footer');
+          if (footer) footer.textContent = `— 第 ${idx + 1} 頁，共 ${total} 頁 —`;
+        });
+        if (indicator && total > 0) {
+          indicator.textContent = this.isPreviewAll
+            ? `全部預覽（共 ${total} 頁）`
+            : `1–${total} / ${total} 頁（已自訂編輯）`;
+        }
+
+        if (!this.editedTabHtmlMap) this.editedTabHtmlMap = {};
+        if (this.isPreviewAll) {
+          this.editedPagesHtml = this.serializeCleanSheets(container);
+          const grouped = {};
+          sheets.forEach(sh => {
+            const k = sh.getAttribute('data-tab-key') || 'summary';
+            if (!grouped[k]) grouped[k] = [];
+            grouped[k].push(sh);
+          });
+          Object.keys(grouped).forEach(k => {
+            this.editedTabHtmlMap[k] = grouped[k].map(sh => this.serializeSingleSheet(sh)).join('');
+          });
+        } else if (sheets.length > 0) {
+          const curKey = sheets[0].getAttribute('data-tab-key') || (this.allPages[this.currentPageIdx]?.tabKey) || 'summary';
+          this.editedTabHtmlMap[curKey] = this.serializeCleanSheets(container);
+          this.editedPagesHtml = this.buildMergedAllPagesHtml();
+        }
+
+        if (shouldPersist) {
+          SaveStatus.setSaved('估價單修改已即時套用（輸出 PDF 將 100% 匯出修改後版本）');
+        }
+      },
+
+      serializeSingleSheet(sh) {
+        const clone = sh.cloneNode(true);
+        clone.style.transform = '';
+        clone.style.marginBottom = '';
+        const cBody = clone.querySelector('.a4-section-body');
+        if (cBody) {
+          delete cBody.dataset.spacersFilled;
+          while (cBody.lastElementChild && A4EditableEngine.isBlankLineEl(cBody.lastElementChild)) {
+            cBody.lastElementChild.remove();
+          }
+        }
+        clone.querySelectorAll('[contenteditable]').forEach(el => {
+          el.removeAttribute('contenteditable');
+          el.classList.remove('a4-editable-target', 'a4-cover-editable');
+        });
+        return clone.outerHTML;
+      },
+
+      buildMergedAllPagesHtml() {
+        const keys = this.pageKeys || [];
+        const allMerged = [];
+        keys.forEach((k, kIdx) => {
+          if (this.editedTabHtmlMap && this.editedTabHtmlMap[k]) {
+            const temp = document.createElement('div');
+            temp.innerHTML = this.editedTabHtmlMap[k];
+            Array.from(temp.querySelectorAll('.a4-sheet')).forEach(sh => allMerged.push(sh));
+          } else {
+            const tabTitle = this.pageTitles[kIdx] || k;
+            (this.allPages || []).filter(p => p.tabKey === k).forEach(tp => {
+              const sh = document.createElement('div');
+              sh.className = 'a4-sheet';
+              sh.setAttribute('data-tab-key', tp.tabKey);
+              sh.setAttribute('data-tab-title', tabTitle);
+              sh.innerHTML = `<div class="a4-body-page"><div>${tp.bodyHtml}</div><div class="a4-page-footer">— 第 1 頁，共 1 頁 —</div></div>`;
+              allMerged.push(sh);
+            });
+          }
+        });
+        const total = allMerged.length;
+        return allMerged.map((sh, idx) => {
+          const footer = sh.querySelector('.a4-page-footer');
+          if (footer) footer.textContent = `— 第 ${idx + 1} 頁，共 ${total} 頁 —`;
+          return this.serializeSingleSheet(sh);
+        }).join('');
+      },
+
+      serializeCleanSheets(container) {
+        if (!container) return '';
+        return Array.from(container.querySelectorAll('.a4-sheet')).map(sh => {
+          const clone = sh.cloneNode(true);
+          clone.style.transform = '';
+          clone.style.marginBottom = '';
+          clone.querySelectorAll('[contenteditable]').forEach(el => {
+            el.removeAttribute('contenteditable');
+            el.classList.remove('a4-editable-target', 'a4-cover-editable');
+          });
+          return clone.outerHTML;
+        }).join('');
+      },
+
+      resetEditedPreview() {
+        this.editedPagesHtml = '';
+        this.editedTabHtmlMap = {};
+        this.renderPreview();
+        Toast.show('已還原為系統自動計算估價單版面');
       },
 
       measureHeight(html) {
@@ -7177,13 +8776,24 @@
           await QuoteManager.saveAll(true);
           prog.set(45);
 
+          const previewContainer = document.getElementById('quote-preview-container');
+          if (previewContainer) {
+            MobileDocsViewport.exitEditMode(previewContainer, 'profit');
+            A4EditableEngine.reflow(previewContainer, 'profit', true);
+            this.syncEditedDomAndPageNumbers(false);
+          }
+          const liveEditedHtml = this.isPreviewAll && previewContainer
+            ? this.serializeCleanSheets(previewContainer)
+            : (this.editedPagesHtml || this.buildMergedAllPagesHtml());
+
           SaveStatus.setSaving('2/2 產製多頁估價單 PDF...', 80);
           const res = await ApiQueue.sendRequest('generateQuotePdf', {
             projectId: pId,
             items: StateStore.state.quotationTableItems || [],
             discount: discount,
             managementFeeRate: fee,
-            includeTax: includeTax
+            includeTax: includeTax,
+            sheetsHtml: liveEditedHtml
           });
           if (res && res.url) {
             prog.done();
@@ -7271,6 +8881,8 @@
         Debouncer.run('save_legal_draft', () => this.saveDraftToServer(), 600, '法務合約');
       },
 
+      editedDocs: {},
+
       async saveDraftToServer() {
         const pId = StateStore.get('activeProject');
         if (!pId) return;
@@ -7287,19 +8899,24 @@
           startDate: document.getElementById('legal-start-date')?.value || '',
           endDate: document.getElementById('legal-end-date')?.value || '',
           preset: document.getElementById('legal-stage-preset')?.value || '5',
-          stages: this.stages
+          stages: this.stages,
+          editedDocs: this.editedDocs || {}
         };
-        SaveStatus.setSaving('同步法務參數...', 65);
+        SaveStatus.setSaving('同步法務合約與編輯內容...', 65);
         try {
           await ApiQueue.sendRequest('saveLegalDraft', { projectId: pId, draft });
-          SaveStatus.setSaved('法務參數已即時同步');
+          SaveStatus.setSaved('法務合約內容已即時同步');
         } catch (e) {
           SaveStatus.setError('法務同步失敗');
         }
       },
 
       applyLoadedDraft(draft) {
-        if (!draft) return;
+        if (!draft) {
+          this.editedDocs = {};
+          return;
+        }
+        this.editedDocs = (draft.editedDocs && typeof draft.editedDocs === 'object') ? { ...draft.editedDocs } : {};
         const map = {
           'legal-site-name': draft.siteName,
           'legal-project-name': draft.projectName,
@@ -7324,6 +8941,16 @@
           this.renderStagesConfig();
         }
         this.renderA4Preview(false);
+      },
+
+      resetEditedDocs() {
+        if (this.isPreviewAll) {
+          this.editedDocs = {};
+        } else if (this.editedDocs) {
+          delete this.editedDocs[this.currentDocTab];
+        }
+        this.renderA4Preview(true);
+        Toast.show('已還原為系統預設合約範本');
       },
 
       updateStagePct(idx, val) {
@@ -7372,11 +8999,26 @@
         }
       },
 
+      prevDocTabBeforeAll: 'design_cover',
+
       togglePreviewAll() {
-        this.isPreviewAll = !this.isPreviewAll;
+        const canvas = document.getElementById('legal-preview-canvas');
         const tabs = ['design_cover', 'design_body', 'constr_cover', 'constr_body', 'affidavit'];
         const tabNames = ['設計合約封面', '設計合約內文', '工程承攬封面', '工程承攬內文', '切結與聲明書'];
         const indicator = document.getElementById('legal-page-indicator');
+
+        if (!this.isPreviewAll) {
+          if (canvas) {
+            MobileDocsViewport.exitEditMode(canvas, 'legal');
+            this.syncEditedDomAndPageNumbers(true);
+          }
+          this.prevDocTabBeforeAll = this.currentDocTab;
+          this.isPreviewAll = true;
+        } else {
+          this.isPreviewAll = false;
+          this.currentDocTab = this.prevDocTabBeforeAll || this.currentDocTab || 'design_cover';
+        }
+
         tabs.forEach(k => {
           const el = document.getElementById('doc-tab-' + k.replace('_', '-'));
           if (el) el.classList.toggle('active', !this.isPreviewAll && k === this.currentDocTab);
@@ -7384,12 +9026,12 @@
         if (indicator) {
           const curIdx = tabs.indexOf(this.currentDocTab);
           indicator.textContent = this.isPreviewAll
-            ? '全部預覽（完整 5 份合約文件）'
+            ? '全部預覽（唯讀檢視完整合約）'
             : `${curIdx + 1} / 5 頁（${tabNames[curIdx]}）`;
         }
         this.renderA4Preview(false);
-        if (this.isPreviewAll) {
-          document.getElementById('legal-preview-canvas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (this.isPreviewAll && canvas) {
+          canvas.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       },
 
@@ -8517,6 +10159,89 @@
         return '';
       },
 
+      getResolvedDocHtml(tabKey, p) {
+        if (this.editedDocs && this.editedDocs[tabKey]) {
+          return this.editedDocs[tabKey];
+        }
+        return this.getDocHtml(tabKey, p);
+      },
+
+      wrapDocGroupHtml(tabKey, rawHtml) {
+        const temp = document.createElement('div');
+        temp.innerHTML = rawHtml;
+        const sheets = Array.from(temp.querySelectorAll('.a4-sheet'));
+        if (sheets.length === 0) return rawHtml;
+        return sheets.map(sh => {
+          sh.setAttribute('data-doc-key', tabKey);
+          return sh.outerHTML;
+        }).join('');
+      },
+
+      syncEditedDomAndPageNumbers(shouldSave = true) {
+        const canvas = document.getElementById('legal-preview-canvas');
+        if (!canvas) return;
+        const allTabs = ['design_cover', 'design_body', 'constr_cover', 'constr_body', 'affidavit'];
+        const grouped = {};
+        allTabs.forEach(k => { grouped[k] = []; });
+
+        Array.from(canvas.querySelectorAll('.a4-sheet')).forEach(sh => {
+          const key = sh.getAttribute('data-doc-key') || this.currentDocTab;
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push(sh);
+        });
+
+        Object.keys(grouped).forEach(key => {
+          const list = grouped[key];
+          if (!list || list.length === 0) return;
+          const total = list.length;
+          list.forEach((sh, idx) => {
+            const footer = sh.querySelector('.a4-page-footer');
+            if (footer) footer.textContent = `— 第 ${idx + 1} 頁，共 ${total} 頁 —`;
+          });
+          const serialized = list.map(sh => {
+            const clone = sh.cloneNode(true);
+            clone.style.transform = '';
+            clone.style.marginBottom = '';
+            const cBody = clone.querySelector('.a4-section-body');
+            if (cBody) {
+              delete cBody.dataset.spacersFilled;
+              while (cBody.lastElementChild && A4EditableEngine.isBlankLineEl(cBody.lastElementChild)) {
+                cBody.lastElementChild.remove();
+              }
+            }
+            clone.querySelectorAll('[data-edit-bound], [data-header-bound], [data-editing-header], [data-last-line-count]').forEach(el => {
+              el.removeAttribute('data-edit-bound');
+              el.removeAttribute('data-header-bound');
+              el.removeAttribute('data-editing-header');
+              el.removeAttribute('data-last-line-count');
+            });
+            clone.querySelectorAll('[contenteditable]').forEach(el => {
+              el.removeAttribute('contenteditable');
+              el.classList.remove('a4-editable-target', 'a4-cover-editable');
+            });
+            return clone.outerHTML;
+          }).join('');
+          if (!this.editedDocs) this.editedDocs = {};
+          this.editedDocs[key] = serialized;
+        });
+
+        const indicator = document.getElementById('legal-page-indicator');
+        if (indicator) {
+          const totalSheets = canvas.querySelectorAll('.a4-sheet').length;
+          if (this.isPreviewAll) {
+            indicator.textContent = `全部預覽（共 ${totalSheets} 頁）`;
+          } else {
+            const tabs = ['design_cover', 'design_body', 'constr_cover', 'constr_body', 'affidavit'];
+            const tabNames = ['設計合約封面', '設計合約內文', '工程承攬封面', '工程承攬內文', '切結與聲明書'];
+            const curIdx = tabs.indexOf(this.currentDocTab);
+            const label = curIdx !== -1 ? tabNames[curIdx] : '合約內容';
+            indicator.textContent = `${curIdx + 1} / 5 份（${label}｜共 ${totalSheets} 頁）`;
+          }
+        }
+
+        if (shouldSave) this.scheduleSaveDraft();
+      },
+
       renderA4Preview(autoSave = true) {
         if (autoSave) this.scheduleSaveDraft();
         const canvas = document.getElementById('legal-preview-canvas');
@@ -8528,22 +10253,27 @@
         const p = this.getParams();
         const allTabs = ['design_cover', 'design_body', 'constr_cover', 'constr_body', 'affidavit'];
         const btnAll = document.getElementById('btn-legal-preview-all');
+        const btnReset = document.getElementById('btn-legal-reset-edit');
         const btnExport = document.getElementById('btn-legal-export-pdf');
 
         if (btnAll) {
           btnAll.classList.toggle('btn-primary', this.isPreviewAll);
-          btnAll.innerHTML = `<i data-lucide="${this.isPreviewAll ? 'minimize-2' : 'layers'}"></i>`;
-          btnAll.title = this.isPreviewAll ? '返回單頁籤預覽' : '全部預覽（由上而下檢視所有合約頁面）';
+          btnAll.innerHTML = `<i data-lucide="${this.isPreviewAll ? 'undo-2' : 'layers'}"></i>`;
+          btnAll.title = this.isPreviewAll ? '返回原頁籤編輯狀態' : '全部預覽（唯讀檢視所有合約頁面）';
+        }
+        if (btnReset) {
+          btnReset.style.display = this.isPreviewAll ? 'none' : 'inline-flex';
         }
         if (btnExport) {
           btnExport.style.display = this.isPreviewAll ? 'inline-flex' : 'none';
         }
 
         if (this.isPreviewAll) {
-          canvas.innerHTML = allTabs.map(k => this.getDocHtml(k, p)).join('');
+          canvas.innerHTML = allTabs.map(k => this.wrapDocGroupHtml(k, this.getResolvedDocHtml(k, p))).join('');
         } else {
-          canvas.innerHTML = this.getDocHtml(this.currentDocTab, p);
+          canvas.innerHTML = this.wrapDocGroupHtml(this.currentDocTab, this.getResolvedDocHtml(this.currentDocTab, p));
         }
+        A4EditableEngine.bind(canvas, 'legal', this.isPreviewAll);
         A4Scaler.fitContainer(canvas);
         RedrawIcons();
       },
@@ -8568,11 +10298,17 @@
         const pId = StateStore.get('activeProject');
         if (!pId) return Toast.show('請先選擇專案', 'error');
 
+        const legalCanvas = document.getElementById('legal-preview-canvas');
+        if (legalCanvas) {
+          MobileDocsViewport.exitEditMode(legalCanvas, 'legal');
+          A4EditableEngine.reflow(legalCanvas, 'legal', true);
+          this.syncEditedDomAndPageNumbers(false);
+        }
         const p = this.getParams();
         const allTabs = ['design_cover', 'design_body', 'constr_cover', 'constr_body', 'affidavit'];
         const gradBgUrl = this.buildGradientBgDataUrl();
         const rawSheetsHtml = allTabs
-          .map(k => this.getDocHtml(k, p))
+          .map(k => this.getResolvedDocHtml(k, p))
           .join('')
           .replace(/<div class="a4-cover-page">/g, `<div class="a4-cover-page"><img src="${gradBgUrl}" style="position:absolute;top:0;left:0;width:794px;height:1123px;z-index:0;">`);
 
