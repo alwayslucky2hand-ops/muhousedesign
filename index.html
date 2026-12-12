@@ -2250,7 +2250,12 @@
                 <i data-lucide="chevron-right" style="width:16px;"></i>
               </button>
             </div>
-            <div style="font-size:0.82rem; color:var(--text-secondary); white-space:nowrap;">點選工種頁籤或翻頁按鈕切換 A4 紙張</div>
+            <div style="display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="font-size:0.82rem; color:var(--text-secondary); white-space:nowrap;">點選工種頁籤或翻頁按鈕切換 A4 紙張</span>
+              <button type="button" class="btn btn-icon-only js-profit-reset-top" style="min-height:36px; border-color:var(--line-dark) !important;" onclick="UIConfirm.bind(this, '還原?', () =&gt; ProfitManager.resetEditedPreview())" title="還原為系統預設估價單版面">
+                <i data-lucide="rotate-ccw" style="width:16px; height:16px;"></i>
+              </button>
+            </div>
           </div>
 
           
@@ -2371,13 +2376,18 @@
               <h3 style="white-space:nowrap; margin:0;">合約文件 A4 即時預覽</h3>
               
               
-              <div style="display:inline-flex; align-items:center; gap:10px; background:#FFFFFF; padding:4px 6px; border:1px solid var(--line-light); flex-wrap:nowrap;">
-                <button class="btn btn-icon-only" style="min-height:30px; width:34px; height:30px; padding:0; border:none;" onclick="LegalManager.prevPage()" title="上一頁">
-                  <i data-lucide="chevron-left" style="width:16px;"></i>
-                </button>
-                <span id="legal-page-indicator" style="font-size:0.85rem; font-weight:600; color:#111111; white-space:nowrap; padding:0 4px;">1 / 5 頁（設計合約封面）</span>
-                <button class="btn btn-icon-only" style="min-height:30px; width:34px; height:30px; padding:0; border:none;" onclick="LegalManager.nextPage()" title="下一頁">
-                  <i data-lucide="chevron-right" style="width:16px;"></i>
+              <div style="display:inline-flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+                <div style="display:inline-flex; align-items:center; gap:10px; background:#FFFFFF; padding:4px 6px; border:1px solid var(--line-light); flex-wrap:nowrap;">
+                  <button class="btn btn-icon-only" style="min-height:30px; width:34px; height:30px; padding:0; border:none;" onclick="LegalManager.prevPage()" title="上一頁">
+                    <i data-lucide="chevron-left" style="width:16px;"></i>
+                  </button>
+                  <span id="legal-page-indicator" style="font-size:0.85rem; font-weight:600; color:#111111; white-space:nowrap; padding:0 4px;">1 / 5 頁（設計合約封面）</span>
+                  <button class="btn btn-icon-only" style="min-height:30px; width:34px; height:30px; padding:0; border:none;" onclick="LegalManager.nextPage()" title="下一頁">
+                    <i data-lucide="chevron-right" style="width:16px;"></i>
+                  </button>
+                </div>
+                <button type="button" class="btn btn-icon-only js-legal-reset-top" style="min-height:38px; border-color:var(--line-dark) !important;" onclick="UIConfirm.bind(this, '還原?', () =&gt; LegalManager.resetEditedDocs())" title="還原目前合約為系統預設範本">
+                  <i data-lucide="rotate-ccw" style="width:16px; height:16px;"></i>
                 </button>
               </div>
 
@@ -3193,6 +3203,286 @@
     }
 
     
+    const A4PrintPaginator = {
+      
+      SAFE_INNER_H: 875,
+
+      getMeasureStage() {
+        let stage = document.getElementById('a4-print-measure-stage');
+        if (!stage) {
+          stage = document.createElement('div');
+          stage.id = 'a4-print-measure-stage';
+          stage.style.cssText = 'position:fixed; left:-99999px; top:0; width:794px; visibility:hidden; pointer-events:none; background:#FFFFFF; z-index:-1;';
+          document.body.appendChild(stage);
+        }
+        return stage;
+      },
+
+      enforceHorizontalBounds(bodyEl) {
+        if (!bodyEl) return;
+        bodyEl.style.width = '100%';
+        bodyEl.style.maxWidth = '100%';
+        bodyEl.style.boxSizing = 'border-box';
+        bodyEl.style.overflowWrap = 'break-word';
+        bodyEl.style.wordBreak = 'break-word';
+
+        Array.from(bodyEl.children).forEach(el => {
+          el.style.maxWidth = '100%';
+          el.style.boxSizing = 'border-box';
+          el.style.overflowWrap = 'break-word';
+          el.style.wordBreak = 'break-word';
+          if (el.tagName === 'TABLE') {
+            el.style.width = '100%';
+            el.style.tableLayout = 'fixed';
+          }
+        });
+        bodyEl.querySelectorAll('img').forEach(img => {
+          if (!img.style.float) {
+            img.style.maxWidth = '100%';
+            img.style.height = 'auto';
+          }
+        });
+      },
+
+      createContinuationSheet(refSheet) {
+        const newSheet = document.createElement('div');
+        newSheet.className = 'a4-sheet';
+        newSheet.setAttribute('data-print-continued', '1');
+        const docKey = refSheet.getAttribute('data-doc-key');
+        const tabKey = refSheet.getAttribute('data-tab-key');
+        const tabTitle = refSheet.getAttribute('data-tab-title');
+        if (docKey) newSheet.setAttribute('data-doc-key', docKey);
+        if (tabKey) newSheet.setAttribute('data-tab-key', tabKey);
+        if (tabTitle) newSheet.setAttribute('data-tab-title', tabTitle);
+
+        const refHeader = refSheet.querySelector('.a4-section-header');
+        let clonedHeaderHtml = '<div class="a4-section-header"></div>';
+        if (refHeader && refHeader.innerHTML.trim()) {
+          const hClone = refHeader.cloneNode(true);
+          hClone.removeAttribute('contenteditable');
+          const titleEl = hClone.querySelector('h2, h3');
+          if (titleEl) {
+            const baseTitle = titleEl.textContent.replace(/（續.*）$/, '').trim();
+            titleEl.textContent = `${baseTitle}（續）`;
+          }
+          clonedHeaderHtml = hClone.outerHTML;
+        }
+
+        newSheet.innerHTML = `
+          <div class="a4-body-page">
+            ${clonedHeaderHtml}
+            <div class="a4-section-body"></div>
+            <div class="a4-page-footer">— 第 1 頁，共 1 頁 —</div>
+          </div>
+        `;
+        return newSheet;
+      },
+
+      isHeadingBlock(el) {
+        if (!el || el.nodeType !== 1) return false;
+        if (/^H[1-4]$/.test(el.tagName)) return true;
+        return Boolean(el.classList && el.classList.contains('a4-clause-title'));
+      },
+
+      isBodyEmpty(bodyEl) {
+        if (!bodyEl) return true;
+        const txt = (bodyEl.textContent || '').replace(/[\s\u00A0\u200B\uFEFF]+/g, '').trim();
+        return !txt && !bodyEl.querySelector('img');
+      },
+
+      splitTableForOverflow(tableEl, bodyEl, maxBodyH) {
+        if (!tableEl || tableEl.tagName !== 'TABLE') return null;
+        if (tableEl.querySelector('[rowspan]')) return null;
+        const tbody = tableEl.querySelector('tbody');
+        const rows = tbody ? Array.from(tbody.querySelectorAll('tr')) : [];
+        if (rows.length <= 1) return null;
+
+        const overflowTable = tableEl.cloneNode(false);
+        const thead = tableEl.querySelector('thead');
+        if (thead) overflowTable.appendChild(thead.cloneNode(true));
+        const newTbody = document.createElement('tbody');
+        overflowTable.appendChild(newTbody);
+
+        const movedRows = [];
+        while (rows.length > 1 && bodyEl.scrollHeight > maxBodyH) {
+          const lastRow = rows.pop();
+          movedRows.unshift(lastRow);
+          lastRow.remove();
+        }
+        if (movedRows.length === 0) return null;
+        movedRows.forEach(r => newTbody.appendChild(r));
+        return overflowTable;
+      },
+
+      paginateGroupSheets(groupSheets) {
+        if (!Array.isArray(groupSheets) || groupSheets.length === 0) return [];
+        const sheets = [...groupSheets];
+
+        
+        sheets.forEach(sheet => {
+          if (sheet.querySelector('.a4-cover-page')) return;
+          const bodyPage = sheet.querySelector('.a4-body-page');
+          if (!bodyPage) return;
+          const { bodyEl } = A4EditableEngine.partitionHeaderAndBody(bodyPage);
+          if (bodyEl) {
+            A4EditableEngine.normalizeBodyIntoAtomicLines(bodyEl);
+            A4EditableEngine.ensureFlowLineClasses(bodyEl);
+            this.enforceHorizontalBounds(bodyEl);
+          }
+        });
+
+        
+        for (let i = 0; i < sheets.length; i++) {
+          const sheet = sheets[i];
+          if (sheet.querySelector('.a4-cover-page')) continue;
+          const bodyPage = sheet.querySelector('.a4-body-page');
+          const headerEl = bodyPage?.querySelector('.a4-section-header');
+          const bodyEl = bodyPage?.querySelector('.a4-section-body');
+          if (!bodyEl) continue;
+
+          const headerH = headerEl ? headerEl.offsetHeight : 0;
+          const maxBodyH = Math.max(260, this.SAFE_INNER_H - headerH);
+
+          let guard = 0;
+          while (bodyEl.scrollHeight > maxBodyH && guard < 80) {
+            guard++;
+            let nextSheet = sheets[i + 1];
+            if (!nextSheet || nextSheet.querySelector('.a4-cover-page')) {
+              nextSheet = this.createContinuationSheet(sheet);
+              sheets.splice(i + 1, 0, nextSheet);
+            }
+            const nextBodyPage = nextSheet.querySelector('.a4-body-page');
+            if (nextBodyPage) A4EditableEngine.partitionHeaderAndBody(nextBodyPage);
+            const nextBodyEl = nextBodyPage?.querySelector('.a4-section-body');
+            if (!nextBodyEl) break;
+            this.enforceHorizontalBounds(nextBodyEl);
+
+            const children = Array.from(bodyEl.children);
+            if (children.length === 0) break;
+
+            const lastEl = children[children.length - 1];
+            if (lastEl.tagName === 'TABLE') {
+              const splitTbl = this.splitTableForOverflow(lastEl, bodyEl, maxBodyH);
+              if (splitTbl) {
+                nextBodyEl.insertBefore(splitTbl, nextBodyEl.firstChild);
+                continue;
+              }
+            }
+
+            if (children.length > 1) {
+              nextBodyEl.insertBefore(lastEl, nextBodyEl.firstChild);
+              
+              const newLast = bodyEl.lastElementChild;
+              if (newLast && this.isHeadingBlock(newLast) && bodyEl.children.length > 1) {
+                nextBodyEl.insertBefore(newLast, nextBodyEl.firstChild);
+              }
+            } else {
+              const splitPair = A4EditableEngine.splitBlockAtBoundary(lastEl, bodyEl, maxBodyH);
+              if (splitPair) {
+                bodyEl.replaceChild(splitPair[0], lastEl);
+                nextBodyEl.insertBefore(splitPair[1], nextBodyEl.firstChild);
+              } else {
+                break;
+              }
+            }
+          }
+        }
+
+        
+        for (let i = sheets.length - 1; i >= 1; i--) {
+          if (sheets[i].querySelector('.a4-cover-page')) continue;
+          const bEl = sheets[i].querySelector('.a4-section-body');
+          if (this.isBodyEmpty(bEl)) {
+            sheets.splice(i, 1);
+          }
+        }
+
+        const groupTotal = sheets.length;
+        sheets.forEach((sh, idx) => {
+          const footer = sh.querySelector('.a4-page-footer');
+          if (footer) footer.textContent = `— 第 ${idx + 1} 頁，共 ${groupTotal} 頁 —`;
+        });
+
+        return sheets;
+      },
+
+      paginateHtmlString(rawHtml, mode) {
+        if (!rawHtml) return '';
+        const stage = this.getMeasureStage();
+        stage.innerHTML = rawHtml;
+        stage.querySelectorAll('.a4-sheet-frame, .a4-sheet').forEach(el => {
+          el.style.transform = 'none';
+          el.style.width = '794px';
+          el.style.height = '1123px';
+        });
+
+        const rawSheets = Array.from(stage.querySelectorAll('.a4-sheet'));
+        if (rawSheets.length === 0) {
+          stage.innerHTML = '';
+          return rawHtml;
+        }
+
+        const groups = [];
+        const groupMap = new Map();
+        rawSheets.forEach(sh => {
+          const key = (mode === 'profit')
+            ? (sh.getAttribute('data-tab-key') || 'summary')
+            : (sh.getAttribute('data-doc-key') || 'doc');
+          if (!groupMap.has(key)) {
+            const arr = [];
+            groupMap.set(key, arr);
+            groups.push(arr);
+          }
+          groupMap.get(key).push(sh);
+        });
+
+        const finalSheets = [];
+        groups.forEach(gSheets => {
+          const paginated = this.paginateGroupSheets(gSheets);
+          paginated.forEach(s => finalSheets.push(s));
+        });
+
+        
+        if (mode === 'profit') {
+          const allTotal = finalSheets.length;
+          finalSheets.forEach((sh, idx) => {
+            const footer = sh.querySelector('.a4-page-footer');
+            if (footer) footer.textContent = `— 第 ${idx + 1} 頁，共 ${allTotal} 頁 —`;
+          });
+        }
+
+        const resultHtml = finalSheets.map(sh => {
+          const clone = sh.cloneNode(true);
+          clone.style.transform = '';
+          clone.style.marginBottom = '';
+          clone.querySelectorAll('[contenteditable]').forEach(el => {
+            el.removeAttribute('contenteditable');
+            el.classList.remove('a4-editable-target', 'a4-cover-editable');
+          });
+          return clone.outerHTML;
+        }).join('');
+
+        stage.innerHTML = '';
+        return resultHtml;
+      },
+
+      paginateContainer(container, mode) {
+        if (!container) return 0;
+        const currentHtml = Array.from(container.querySelectorAll('.a4-sheet')).map(sh => {
+          const c = sh.cloneNode(true);
+          c.style.transform = '';
+          c.style.marginBottom = '';
+          return c.outerHTML;
+        }).join('');
+        if (!currentHtml) return 0;
+
+        const paginatedHtml = this.paginateHtmlString(currentHtml, mode);
+        container.innerHTML = paginatedHtml;
+        return container.querySelectorAll('.a4-sheet').length;
+      }
+    };
+
+    
     const A4EditableEngine = {
       MAX_PAGE_H: 910, 
       timers: {},
@@ -3214,9 +3504,15 @@
         if (!sel || sel.rangeCount === 0 || !sel.isCollapsed) return false;
         const range = sel.getRangeAt(0);
         if (!rootEl.contains(range.startContainer)) return false;
+
+        const firstEl = rootEl.firstElementChild;
+        if (!firstEl) return range.startOffset === 0;
+        if (!firstEl.contains(range.startContainer) && range.startContainer !== rootEl) return false;
+        if (range.startContainer === rootEl) return range.startOffset === 0;
+
         try {
           const preRange = document.createRange();
-          preRange.selectNodeContents(rootEl);
+          preRange.selectNodeContents(firstEl);
           preRange.setEnd(range.startContainer, range.startOffset);
           const frag = preRange.cloneContents();
           if (frag.querySelector('img, table, input')) return false;
@@ -3402,7 +3698,10 @@
               el.classList.add('a4-cover-editable');
               if (!el.dataset.editBound) {
                 el.dataset.editBound = '1';
-                el.addEventListener('input', () => this.scheduleSaveOnly(mode));
+                el.addEventListener('input', () => {
+                  if (mode === 'legal') LegalManager.hasUserEdited = true;
+                  this.scheduleSaveOnly(mode);
+                });
                 el.addEventListener('blur', () => this.flushSaveOnly(mode));
               }
             });
@@ -3502,6 +3801,8 @@
 
             bodyEl.addEventListener('paste', () => {
               SyncEngine.markInput();
+              if (mode === 'legal') LegalManager.hasUserEdited = true;
+              if (mode === 'profit') ProfitManager.hasUserEdited = true;
               requestAnimationFrame(() => {
                 if (!MobileDocsViewport.isMobile() || !container.classList.contains('is-mobile-editing')) {
                   this.reflow(container, mode, true, bodyEl, false);
@@ -3513,6 +3814,8 @@
             bodyEl.addEventListener('input', (e) => {
               if (this.isReflowing) return;
               SyncEngine.markInput();
+              if (mode === 'legal') LegalManager.hasUserEdited = true;
+              if (mode === 'profit') ProfitManager.hasUserEdited = true;
               const inputType = (e && e.inputType) ? String(e.inputType) : '';
               const isDeletion = this.pendingDeleteFlag || inputType.startsWith('delete');
               this.pendingDeleteFlag = false;
@@ -3597,21 +3900,38 @@
         const prevBodyEl = prevBodyPage?.querySelector('.a4-section-body');
         if (!prevBodyEl) return;
 
+        if (mode === 'legal') LegalManager.hasUserEdited = true;
+        if (mode === 'profit') ProfitManager.hasUserEdited = true;
+
         
         if (curBodyEl.firstElementChild && this.isBlankLineEl(curBodyEl.firstElementChild)) {
           curBodyEl.firstElementChild.remove();
-          if (curBodyEl.firstElementChild) {
-            this.focusMovedElementIfNeeded(curBodyEl.firstElementChild, true);
+          const nextFocusTarget = curBodyEl.firstElementChild;
+          this.reflow(container, mode, false, curBodyEl, true);
+          if (nextFocusTarget && container.contains(nextFocusTarget)) {
+            this.focusMovedElementIfNeeded(nextFocusTarget, true);
           } else if (prevBodyEl.lastElementChild) {
             this.focusMovedElementIfNeeded(prevBodyEl.lastElementChild, true, true);
           }
-          this.reflow(container, mode, false, curBodyEl, true);
           this.scheduleSaveOnly(mode);
           return;
         }
 
         const firstBlock = curBodyEl.firstElementChild;
         if (!firstBlock) return;
+
+        
+        if (prevBodyEl.lastElementChild && this.isBlankLineEl(prevBodyEl.lastElementChild)) {
+          prevBodyEl.lastElementChild.remove();
+          this.reflow(container, mode, false, prevBodyEl, true);
+          if (container.contains(firstBlock)) {
+            this.focusMovedElementIfNeeded(firstBlock, true);
+          } else if (prevBodyEl.lastElementChild) {
+            this.focusMovedElementIfNeeded(prevBodyEl.lastElementChild, true);
+          }
+          this.scheduleSaveOnly(mode);
+          return;
+        }
 
         const prevMaxH = this.getAvailableBodyHeight(prevBodyPage, prevHeader);
         const blockH = firstBlock.offsetHeight || 24;
@@ -8045,6 +8365,7 @@
       prevTabKeyBeforeAll: 'summary',
       allPages: [],
       isPreviewAll: false,
+      hasUserEdited: false,
 
       togglePreviewAll() {
         if (!this.allPages || this.allPages.length === 0) {
@@ -8052,7 +8373,7 @@
         }
         const container = document.getElementById('quote-preview-container');
         if (!this.isPreviewAll) {
-          if (container) {
+          if (container && this.hasUserEdited) {
             MobileDocsViewport.exitEditMode(container, 'profit');
             this.syncEditedDomAndPageNumbers(false);
           }
@@ -8174,6 +8495,12 @@
             </div>
           `).join('');
         }
+        if (this.isPreviewAll) {
+          const paginatedCount = A4PrintPaginator.paginateContainer(container, 'profit');
+          if (indicator && paginatedCount > 0) {
+            indicator.textContent = `全部預覽（共 ${paginatedCount} 頁）`;
+          }
+        }
         A4EditableEngine.bind(container, 'profit', this.isPreviewAll);
         A4Scaler.fitContainer(container);
         RedrawIcons();
@@ -8219,7 +8546,29 @@
         }
 
         if (shouldPersist) {
-          SaveStatus.setSaved('估價單修改已即時套用（輸出 PDF 將 100% 匯出修改後版本）');
+          this.scheduleSavePreviewSnapshot();
+        }
+      },
+
+      scheduleSavePreviewSnapshot() {
+        const pId = StateStore.get('activeProject');
+        if (!pId) return;
+        SyncEngine.markInput();
+        Debouncer.run('save_profit_preview', () => this.savePreviewSnapshotToServer(), 600, '估價單預覽');
+      },
+
+      async savePreviewSnapshotToServer() {
+        const pId = StateStore.get('activeProject');
+        if (!pId) return;
+        SaveStatus.setSaving('同步估價單自訂預覽至案件資料庫...', 65);
+        try {
+          await ApiQueue.sendRequest('saveProfitPreviewSnapshot', {
+            projectId: pId,
+            previewMap: this.editedTabHtmlMap || {}
+          });
+          SaveStatus.setSaved('估價單自訂預覽已寫入本案紀錄');
+        } catch (e) {
+          SaveStatus.setError('估價單預覽儲存失敗');
         }
       },
 
@@ -8287,6 +8636,7 @@
         this.editedPagesHtml = '';
         this.editedTabHtmlMap = {};
         this.renderPreview();
+        this.savePreviewSnapshotToServer();
         Toast.show('已還原為系統自動計算估價單版面');
       },
 
@@ -8911,7 +9261,10 @@
         }
       },
 
+      hasUserEdited: false,
+
       applyLoadedDraft(draft) {
+        this.hasUserEdited = false;
         if (!draft) {
           this.editedDocs = {};
           return;
@@ -8932,7 +9285,11 @@
         };
         Object.keys(map).forEach(id => {
           const el = document.getElementById(id);
-          if (el && map[id] !== undefined) el.value = map[id];
+          const incoming = map[id];
+          // 僅當草稿有非空值時才填入，絕不覆蓋剛從專案名冊帶入的客戶姓名、案場與地址
+          if (el && incoming !== undefined && incoming !== null && String(incoming).trim() !== '') {
+            el.value = incoming;
+          }
         });
         if (Array.isArray(draft.stages) && draft.stages.length > 0) {
           this.stages = draft.stages;
@@ -8944,6 +9301,7 @@
       },
 
       resetEditedDocs() {
+        this.hasUserEdited = false;
         if (this.isPreviewAll) {
           this.editedDocs = {};
         } else if (this.editedDocs) {
@@ -9008,7 +9366,7 @@
         const indicator = document.getElementById('legal-page-indicator');
 
         if (!this.isPreviewAll) {
-          if (canvas) {
+          if (canvas && this.hasUserEdited) {
             MobileDocsViewport.exitEditMode(canvas, 'legal');
             this.syncEditedDomAndPageNumbers(true);
           }
@@ -9093,7 +9451,7 @@
         const fallbackClient = String(StateStore.get('clientName') || document.getElementById('proj-info-name')?.value || '').trim();
         const clientName = getCleanStr('legal-project-name', fallbackClient || '尚未填寫客戶姓名');
         const fallbackSite = String(StateStore.get('siteName') || document.getElementById('proj-info-site-name')?.value || '').trim();
-        const siteName = getCleanStr('legal-site-name', fallbackSite || '未命名案場');
+        const siteName = getCleanStr('legal-site-name', fallbackSite || fallbackClient || '未命名案場');
         const projectName = clientName;
         const clientId = getCleanStr('legal-client-id', '');
         const address = getCleanStr('legal-project-address', '');
@@ -10159,9 +10517,32 @@
         return '';
       },
 
+      applyLiveParamsToHtml(htmlStr, p) {
+        if (!htmlStr) return '';
+        let out = String(htmlStr);
+        // 若儲存的快照包含舊的佔位預設字串，自動替換為目前案件的真實資料，同時保留其餘所有手動修改的條款與排版
+        if (p.siteName && p.siteName !== '未命名案場') {
+          out = out.split('未命名案場').join(AudioManager.escapeHtml(p.siteName));
+        }
+        if (p.clientName && p.clientName !== '尚未填寫客戶姓名') {
+          out = out.split('尚未填寫客戶姓名').join(AudioManager.escapeHtml(p.clientName));
+        }
+        if (p.address) {
+          out = out.replace(/(設計案地點:<\/b>\s*)(?:<\/div>|<br>)/g, `$1${AudioManager.escapeHtml(p.address)}</div>`);
+          out = out.replace(/(工程案地點:\s*)_{10,}/g, `$1${AudioManager.escapeHtml(p.address)}`);
+          out = out.replace(/(施工地址：<b>)_{10,}(<\/b>)/g, `$1${AudioManager.escapeHtml(p.address)}$2`);
+        }
+        if (p.clientId) {
+          out = out.replace(/(身分證字號\(統編\):<\/b>\s*)_{10,}/g, `$1${AudioManager.escapeHtml(p.clientId)}`);
+          out = out.replace(/(統一編號或國民身分證統一編號:<\/b>\s*)_{10,}/g, `$1${AudioManager.escapeHtml(p.clientId)}`);
+          out = out.replace(/(身分證字號：<\/b>)_{10,}/g, `$1${AudioManager.escapeHtml(p.clientId)}`);
+        }
+        return out;
+      },
+
       getResolvedDocHtml(tabKey, p) {
         if (this.editedDocs && this.editedDocs[tabKey]) {
-          return this.editedDocs[tabKey];
+          return this.applyLiveParamsToHtml(this.editedDocs[tabKey], p);
         }
         return this.getDocHtml(tabKey, p);
       },
@@ -10198,31 +10579,34 @@
             const footer = sh.querySelector('.a4-page-footer');
             if (footer) footer.textContent = `— 第 ${idx + 1} 頁，共 ${total} 頁 —`;
           });
-          const serialized = list.map(sh => {
-            const clone = sh.cloneNode(true);
-            clone.style.transform = '';
-            clone.style.marginBottom = '';
-            const cBody = clone.querySelector('.a4-section-body');
-            if (cBody) {
-              delete cBody.dataset.spacersFilled;
-              while (cBody.lastElementChild && A4EditableEngine.isBlankLineEl(cBody.lastElementChild)) {
-                cBody.lastElementChild.remove();
+          // 只有當使用者真正於預覽區動手編輯過時，才寫入 editedDocs 快照；否則保持空白讓動態範本即時連動案件參數
+          if (this.hasUserEdited) {
+            const serialized = list.map(sh => {
+              const clone = sh.cloneNode(true);
+              clone.style.transform = '';
+              clone.style.marginBottom = '';
+              const cBody = clone.querySelector('.a4-section-body');
+              if (cBody) {
+                delete cBody.dataset.spacersFilled;
+                while (cBody.lastElementChild && A4EditableEngine.isBlankLineEl(cBody.lastElementChild)) {
+                  cBody.lastElementChild.remove();
+                }
               }
-            }
-            clone.querySelectorAll('[data-edit-bound], [data-header-bound], [data-editing-header], [data-last-line-count]').forEach(el => {
-              el.removeAttribute('data-edit-bound');
-              el.removeAttribute('data-header-bound');
-              el.removeAttribute('data-editing-header');
-              el.removeAttribute('data-last-line-count');
-            });
-            clone.querySelectorAll('[contenteditable]').forEach(el => {
-              el.removeAttribute('contenteditable');
-              el.classList.remove('a4-editable-target', 'a4-cover-editable');
-            });
-            return clone.outerHTML;
-          }).join('');
-          if (!this.editedDocs) this.editedDocs = {};
-          this.editedDocs[key] = serialized;
+              clone.querySelectorAll('[data-edit-bound], [data-header-bound], [data-editing-header], [data-last-line-count]').forEach(el => {
+                el.removeAttribute('data-edit-bound');
+                el.removeAttribute('data-header-bound');
+                el.removeAttribute('data-editing-header');
+                el.removeAttribute('data-last-line-count');
+              });
+              clone.querySelectorAll('[contenteditable]').forEach(el => {
+                el.removeAttribute('contenteditable');
+                el.classList.remove('a4-editable-target', 'a4-cover-editable');
+              });
+              return clone.outerHTML;
+            }).join('');
+            if (!this.editedDocs) this.editedDocs = {};
+            this.editedDocs[key] = serialized;
+          }
         });
 
         const indicator = document.getElementById('legal-page-indicator');
@@ -10270,6 +10654,11 @@
 
         if (this.isPreviewAll) {
           canvas.innerHTML = allTabs.map(k => this.wrapDocGroupHtml(k, this.getResolvedDocHtml(k, p))).join('');
+          const totalSheets = A4PrintPaginator.paginateContainer(canvas, 'legal');
+          const indicator = document.getElementById('legal-page-indicator');
+          if (indicator && totalSheets > 0) {
+            indicator.textContent = `全部預覽（共 ${totalSheets} 頁）`;
+          }
         } else {
           canvas.innerHTML = this.wrapDocGroupHtml(this.currentDocTab, this.getResolvedDocHtml(this.currentDocTab, p));
         }
@@ -10299,7 +10688,7 @@
         if (!pId) return Toast.show('請先選擇專案', 'error');
 
         const legalCanvas = document.getElementById('legal-preview-canvas');
-        if (legalCanvas) {
+        if (legalCanvas && !this.isPreviewAll) {
           MobileDocsViewport.exitEditMode(legalCanvas, 'legal');
           A4EditableEngine.reflow(legalCanvas, 'legal', true);
           this.syncEditedDomAndPageNumbers(false);
@@ -10307,9 +10696,9 @@
         const p = this.getParams();
         const allTabs = ['design_cover', 'design_body', 'constr_cover', 'constr_body', 'affidavit'];
         const gradBgUrl = this.buildGradientBgDataUrl();
-        const rawSheetsHtml = allTabs
-          .map(k => this.getResolvedDocHtml(k, p))
-          .join('')
+        const mergedGroupedHtml = allTabs.map(k => this.wrapDocGroupHtml(k, this.getResolvedDocHtml(k, p))).join('');
+        const paginatedSheetsHtml = A4PrintPaginator.paginateHtmlString(mergedGroupedHtml, 'legal');
+        const rawSheetsHtml = paginatedSheetsHtml
           .replace(/<div class="a4-cover-page">/g, `<div class="a4-cover-page"><img src="${gradBgUrl}" style="position:absolute;top:0;left:0;width:794px;height:1123px;z-index:0;">`);
 
         const totalPages = Math.max(1, document.querySelectorAll('#legal-preview-canvas .a4-sheet').length);
@@ -10518,6 +10907,8 @@
                   }
                   LegalManager.applyLoadedDraft(cleanedDraft);
                 } else {
+                  LegalManager.editedDocs = {};
+                  LegalManager.hasUserEdited = false;
                   LegalManager.renderA4Preview(false);
                 }
               }
@@ -10543,6 +10934,12 @@
               if (StateStore.state.interviewRecords.length === 0) DesignManager.addNewRecord();
               else StateStore.state.activeRecordIdx = 0;
 
+              ProfitManager.hasUserEdited = false;
+              ProfitManager.editedPagesHtml = '';
+              ProfitManager.editedTabHtmlMap = (res.profitPreviewMap && typeof res.profitPreviewMap === 'object')
+                ? { ...res.profitPreviewMap }
+                : {};
+
               QuoteManager.activeCategoryTab = 'ALL';
               CostManager.activeCategoryTab = 'ALL';
               QuoteManager.setMarkupRate(res.costMarkupRate !== undefined ? res.costMarkupRate : 30);
@@ -10564,6 +10961,7 @@
                 document.getElementById('val-final-payable').textContent = '---';
                 const inD = document.getElementById('profit-input-discount'); if (inD) inD.value = 0;
                 const inF = document.getElementById('profit-input-fee'); if (inF) inF.value = 8;
+                ProfitManager.renderPreview();
               }
 
               if (!isFromCache) {
@@ -10725,11 +11123,15 @@
         const mr = document.getElementById('val-margin-rate'); if (mr) mr.textContent = '0%';
         const fp = document.getElementById('val-final-payable'); if (fp) fp.textContent = '---';
 
+        ProfitManager.editedPagesHtml = '';
+        ProfitManager.editedTabHtmlMap = {};
+        LegalManager.editedDocs = {};
+
         DesignManager.renderRecordsList();
         DesignManager.renderMaterialsTable();
         CostManager.init();
         QuoteManager.init();
-        LegalManager.renderA4Preview();
+        LegalManager.renderA4Preview(false);
         SaveStatus.setIdle('尚未選擇專案（全新空白）');
       }
     };
