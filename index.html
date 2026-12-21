@@ -2550,7 +2550,7 @@
       }
     };
 
-    // 樂觀 UI 核心引擎：輸入防抖與自動背景存檔（支援立即沖刷待存佇列）
+    
     const Debouncer = {
       timers: {},
       callbacks: {},
@@ -2602,7 +2602,7 @@
       }
     };
 
-    // ============================================================================
+    
     
     
     const StateStore = {
@@ -4070,7 +4070,7 @@
         return !text && !hasImg;
       },
 
-      // 自動減頁：當末尾頁面因內容往上遞補而變為全空時，自動移除空頁並更新頁碼
+      
       cleanupEmptyTrailingPages(container) {
         const sheets = Array.from(container.querySelectorAll('.a4-sheet'));
         let removed = false;
@@ -8669,9 +8669,9 @@
         if (this._lastParamKey === currentKey && !Debouncer.timers['save_profit']) return;
         this._lastParamKey = currentKey;
         SyncEngine.markInput();
-        // 1. 零秒樂觀 UI 即時重算與連動 A4 預覽
+        
         this.renderPreview();
-        // 2. 自動背景同步寫入 PROJECT_PROFIT 試算表
+        
         if (immediate) {
           if (Debouncer.timers['save_profit']) {
             clearTimeout(Debouncer.timers['save_profit']);
@@ -8801,7 +8801,7 @@
         this.pageKeys = ['summary', ...availableCategories];
         this.pageTitles = ['工程項目總表-01(給業主)', ...availableCategories];
 
-        const MAX_BODY_H = 995; // 1123px - 46px(上邊距) - 72px(頁尾保護區) - 10px緩衝
+        const MAX_BODY_H = 995; 
         const docHeaderFull = `
           <div style="text-align:center; margin-bottom:14px;">
             <div class="brand-serif" style="font-size:1.55rem; font-weight:700; letter-spacing:3px; color:#111111;">暮川設計有限公司</div>
@@ -8830,7 +8830,7 @@
 
         const builtPages = [];
 
-        // === 1. 工程項目總表（自動精確分頁） ===
+        
         const summaryThead = `
           <thead>
             <tr style="border-top:1.5px solid #111111; border-bottom:1.5px solid #111111; background:#FFFFFF;">
@@ -8952,7 +8952,7 @@
           });
         });
 
-        // === 2. 各工種獨立明細單（自動精確分頁 ＋ 條款與簽章不壓頁尾） ===
+        
         const zhNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五'];
         const detailThead = `
           <thead>
@@ -9132,9 +9132,10 @@
             A4EditableEngine.reflow(previewContainer, 'profit', true);
             this.syncEditedDomAndPageNumbers(false);
           }
-          const liveEditedHtml = this.isPreviewAll && previewContainer
+          const rawMergedHtml = this.isPreviewAll && previewContainer
             ? this.serializeCleanSheets(previewContainer)
             : (this.editedPagesHtml || this.buildMergedAllPagesHtml());
+          const liveEditedHtml = A4PrintPaginator.paginateHtmlString(rawMergedHtml, 'profit');
 
           SaveStatus.setSaving('2/2 產製多頁估價單 PDF...', 80);
           const res = await ApiQueue.sendRequest('generateQuotePdf', {
@@ -9149,9 +9150,15 @@
             prog.done();
             SaveStatus.setSaved('報價已儲存並完成 PDF 匯出');
             CopyHelper.renderResultBox('profit-pdf-result', res.url);
-            Toast.show('PDF 已儲存至雲端硬碟');
+            const resultBox = document.getElementById('profit-pdf-result');
+            if (resultBox) {
+              resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            Toast.show('PDF 已儲存至雲端硬碟，可直接點選下方連結觀看');
           } else {
             prog.stop();
+            SaveStatus.setError('PDF 產製未回傳連結');
+            Toast.show('PDF 產製完成但未取得連結，請稍後再試', 'error');
           }
         } catch (err) {
           prog.stop();
@@ -9163,12 +9170,12 @@
 
     
 
-    // [MODIFIED] 支援手動自訂期數與 % 數的極簡 A4 合約渲染引擎
+    
     const LegalManager = {
       currentDocTab: 'design_cover',
       isPreviewAll: false,
       
-      // 預設 5 期配比 (30/20/20/20/10%)
+      
       stages: [
         { name: '訂金準備款', pct: 30 },
         { name: '基礎木作款', pct: 20 },
@@ -9286,7 +9293,7 @@
         Object.keys(map).forEach(id => {
           const el = document.getElementById(id);
           const incoming = map[id];
-          // 僅當草稿有非空值時才填入，絕不覆蓋剛從專案名冊帶入的客戶姓名、案場與地址
+          
           if (el && incoming !== undefined && incoming !== null && String(incoming).trim() !== '') {
             el.value = incoming;
           }
@@ -9467,7 +9474,7 @@
         const designSubtotal = Math.round(designArea * designUnitPrice);
         const designTotal = Math.round(Math.max(0, designSubtotal - discountAmount) * 1.05);
 
-        // 設計合約亦依上方自訂期數與 % 數動態分配 (尾差由最後一期吸收)
+        
         let accumulatedDesignAllocated = 0;
         const calculatedDesignStages = this.stages.map((stg, i) => {
           const isLast = (i === this.stages.length - 1);
@@ -9487,7 +9494,7 @@
         const designStage1 = calculatedDesignStages[0] ? calculatedDesignStages[0].amount : 0;
         const designStage2 = calculatedDesignStages[1] ? calculatedDesignStages[1].amount : Math.max(0, designTotal - designStage1);
 
-        // 動態精算各期金額 (尾差精確由最後一期吸收)
+        
         let accumulatedAllocated = 0;
         const calculatedStages = this.stages.map((stg, i) => {
           const isLast = (i === this.stages.length - 1);
@@ -9505,7 +9512,7 @@
           };
         });
 
-        // 兼容後端試算表既有固定欄位
+        
         const constrStage1 = calculatedStages[0] ? calculatedStages[0].amount : 0;
         const constrStage2 = calculatedStages[1] ? calculatedStages[1].amount : 0;
         const constrStage3 = calculatedStages[2] ? calculatedStages[2].amount : 0;
@@ -9604,7 +9611,7 @@
             this.applyLogoDataUriToDom(res.dataUri);
           }
         } catch (e) {
-          // 若後端尚未部署新版本則自動維持前端多重備援與純向量徽章保底
+          
         } finally {
           this.logoFetching = false;
         }
@@ -9640,12 +9647,12 @@
       getDocHtml(tabKey, p) {
         const numToZh = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 
-        // 1. 設計合約封面與工程承攬封面（100% 共用單一零破圖官方封面核心）
+        
         if (tabKey === 'design_cover' || tabKey === 'constr_cover') {
           const contractTitle = tabKey === 'design_cover' ? '室內設計承攬契約書' : '室內裝修承攬契約書';
           return this.renderOfficialCoverHtml(contractTitle, p);
         }
-        // 2. 設計合約內文 (完整 3 頁)
+        
         else if (tabKey === 'design_body') {
           return `
             <!-- ================= 設計合約內文 第 1 頁 ================= -->
@@ -9845,12 +9852,12 @@
             </div>
           `;
         }
-        // 3. 工程承攬封面
+        
         else if (tabKey === 'constr_cover') {
           return `
             <div class="a4-sheet">
               <div class="a4-cover-page">
-                <img src="https:
+                <img src="https://drive.google.com/thumbnail?id=1oQ6yFAMzJCBoGG_KFpbkbLVcIe61ASv9&sz=w1000" alt="暮川設計 LOGO" class="cover-emblem-badge" style="object-fit:contain; border:none; padding:0; background:transparent; z-index:2;" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='https://lh3.googleusercontent.com/d/1oQ6yFAMzJCBoGG_KFpbkbLVcIe61ASv9=w1000';}">
                 <div class="cover-mid-project-block">
                   <div class="cover-mid-project-title">${AudioManager.escapeHtml(p.siteName || '未命名案場')}</div>
                   <div class="cover-mid-line"></div>
@@ -10520,7 +10527,7 @@
       applyLiveParamsToHtml(htmlStr, p) {
         if (!htmlStr) return '';
         let out = String(htmlStr);
-        // 若儲存的快照包含舊的佔位預設字串，自動替換為目前案件的真實資料，同時保留其餘所有手動修改的條款與排版
+        
         if (p.siteName && p.siteName !== '未命名案場') {
           out = out.split('未命名案場').join(AudioManager.escapeHtml(p.siteName));
         }
@@ -10579,7 +10586,7 @@
             const footer = sh.querySelector('.a4-page-footer');
             if (footer) footer.textContent = `— 第 ${idx + 1} 頁，共 ${total} 頁 —`;
           });
-          // 只有當使用者真正於預覽區動手編輯過時，才寫入 editedDocs 快照；否則保持空白讓動態範本即時連動案件參數
+          
           if (this.hasUserEdited) {
             const serialized = list.map(sh => {
               const clone = sh.cloneNode(true);
@@ -10837,7 +10844,7 @@
             }
             const selectedOpt = e.target.options[e.target.selectedIndex];
             
-            // 若選擇的是未開案的「新客戶進線」，立即觸發自動開案並載入
+            
             if (selectedOpt.getAttribute('data-type') === 'inquiry') {
               Toast.show('正在為新客戶建立專案與空間...', 'info');
               try {
@@ -10846,17 +10853,17 @@
                   clientName: selectedOpt.getAttribute('data-name'),
                   phone: selectedOpt.getAttribute('data-phone'),
                   address: selectedOpt.getAttribute('data-address') || '',
-                  type: '老屋翻新' // 預設進線房型
+                  type: '老屋翻新' 
                 });
                 if (createRes && createRes.projectId) {
                   Toast.show('專案建立成功！載入中...');
-                  await AppMode.fetchAndInit(); // 重新拉取最新的專案列表
+                  await AppMode.fetchAndInit(); 
                   const newSel = document.getElementById('select-active-project');
                   newSel.value = createRes.projectId;
                   newSel.dispatchEvent(new Event('change'));
                 }
               } catch(err) { Toast.show('專案建立失敗', 'error'); }
-              return; // 結束，等待新專案的 onChange 觸發
+              return; 
             }
 
             const selectedProjectId = selectedVal;
@@ -11255,7 +11262,7 @@
         const clean = String(targetId || '').trim();
         if (!clean) return;
 
-        // 1. 樂觀 UI：立即加入永久隱藏清單（本地 + 後端雙重鎖定，日後永不顯示）
+        
         if (!this.hiddenIds.includes(clean)) {
           this.hiddenIds.push(clean);
           this.saveLocalHidden(this.hiddenIds);
