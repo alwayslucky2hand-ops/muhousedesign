@@ -1286,7 +1286,7 @@
         offCtx.fillStyle = '#FFFFFF';
         offCtx.fillRect(0, 0, W, H);
 
-        // 依筆跡實際外接框等比例置中裁切，維持原始比例並放大約 1.5 倍顯示
+        // 依筆跡實際外接框等比例置中裁切，保留底部安全區容納同尺寸粗體日期
         const srcW = Math.max(1, this.canvasCssW);
         const srcH = Math.max(1, this.canvasCssH);
         let minX = srcW;
@@ -1324,8 +1324,8 @@
         }
 
         const padX = 24;
-        const padTop = 14;
-        const dateReserveH = 60;
+        const padTop = 12;
+        const dateReserveH = 70;
         const maxDrawW = W - padX * 2;
         const maxDrawH = H - dateReserveH - padTop;
         const fitScale = Math.min(maxDrawW / cropW, maxDrawH / cropH);
@@ -1344,13 +1344,13 @@
         const exportLineW = Math.max(5.5, Math.min(10, Math.min(drawW, drawH) * 0.024));
         this.drawStrokeList(offCtx, fittedStrokes, offsetX, offsetY, drawW, drawH, exportLineW);
 
-        // 右下角壓印台灣日期（38px，渲染於 300x116px 簽名框約 11.8px，達舊版約 2.5 倍）
+        // 右下角壓印台灣日期（600 56px，渲染於 300x116px 簽名框數字視覺高度約 12.4px，對齊下方中華民國日期 14px 粗體中文字高）
         const twDate = getTaiwanDateString();
-        offCtx.fillStyle = '#333333';
-        offCtx.font = '38px "Inter", "Noto Sans TC", sans-serif';
+        offCtx.fillStyle = '#111111';
+        offCtx.font = '600 56px "Inter", "Noto Sans TC", sans-serif';
         offCtx.textAlign = 'right';
         offCtx.textBaseline = 'bottom';
-        offCtx.fillText(twDate, W - 22, H - 10);
+        offCtx.fillText(twDate, W - 18, H - 8);
 
         return off.toDataURL('image/png');
       },
