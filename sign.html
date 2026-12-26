@@ -473,16 +473,16 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-width: 240px;
-      min-height: 68px;
-      max-height: 82px;
-      height: 74px;
+      max-width: 300px;
+      min-height: 112px;
+      max-height: 120px;
+      height: 116px;
       margin: 6px 0;
       padding: 4px;
       border: 1px dashed #111111;
       background: #FAFAFA;
       color: #555555;
-      font-size: 12px;
+      font-size: 13px;
       letter-spacing: 1px;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -1243,21 +1243,63 @@
         offCtx.fillStyle = '#FFFFFF';
         offCtx.fillRect(0, 0, W, H);
 
-        const padX = 32;
-        const padTop = 18;
-        const dateReserveH = 56;
-        const maxDrawW = W - padX * 2;
-        const maxDrawH = H - dateReserveH - padTop;
+        // 保留等比例裁切筆跡外接框，避免寬螢幕簽名時周圍留白過多導致簽名過小
         const srcW = Math.max(1, this.canvasCssW);
         const srcH = Math.max(1, this.canvasCssH);
-        const fitScale = Math.min(maxDrawW / srcW, maxDrawH / srcH);
-        const drawW = srcW * fitScale;
-        const drawH = srcH * fitScale;
+        let minX = srcW;
+        let maxX = 0;
+        let minY = srcH;
+        let maxY = 0;
+        let hasPoint = false;
+
+        this.strokes.forEach(st => {
+          (st || []).forEach(p => {
+            const px = p.x * srcW;
+            const py = p.y * srcH;
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+            hasPoint = true;
+          });
+        });
+
+        let cropX = 0;
+        let cropY = 0;
+        let cropW = srcW;
+        let cropH = srcH;
+        if (hasPoint) {
+          const rawW = Math.max(1, maxX - minX);
+          const rawH = Math.max(1, maxY - minY);
+          const margin = Math.max(rawW, rawH) * 0.06;
+          const cx = (minX + maxX) / 2;
+          const cy = (minY + maxY) / 2;
+          cropW = Math.max(rawW + margin * 2, 120);
+          cropH = Math.max(rawH + margin * 2, 48);
+          cropX = cx - cropW / 2;
+          cropY = cy - cropH / 2;
+        }
+
+        const padX = 24;
+        const padTop = 14;
+        const dateReserveH = 60;
+        const maxDrawW = W - padX * 2;
+        const maxDrawH = H - dateReserveH - padTop;
+        const fitScale = Math.min(maxDrawW / cropW, maxDrawH / cropH);
+        const drawW = cropW * fitScale;
+        const drawH = cropH * fitScale;
         const offsetX = padX + (maxDrawW - drawW) / 2;
         const offsetY = padTop + (maxDrawH - drawH) / 2;
 
-        const exportLineW = Math.max(4.5, Math.min(8, Math.min(drawW, drawH) * 0.018));
-        this.drawStrokeList(offCtx, this.strokes, offsetX, offsetY, drawW, drawH, exportLineW);
+        const fittedStrokes = this.strokes.map(st =>
+          (st || []).map(p => ({
+            x: (p.x * srcW - cropX) / cropW,
+            y: (p.y * srcH - cropY) / cropH
+          }))
+        );
+
+        const exportLineW = Math.max(5, Math.min(9, Math.min(drawW, drawH) * 0.022));
+        this.drawStrokeList(offCtx, fittedStrokes, offsetX, offsetY, drawW, drawH, exportLineW);
 
         const twDate = new Intl.DateTimeFormat('en-CA', {
           timeZone: 'Asia/Taipei',
@@ -1266,11 +1308,11 @@
           day: '2-digit'
         }).format(new Date()).replace(/-/g, '/');
 
-        offCtx.fillStyle = '#444444';
-        offCtx.font = '24px "Noto Sans TC", sans-serif';
+        offCtx.fillStyle = '#333333';
+        offCtx.font = '38px "Noto Sans TC", sans-serif';
         offCtx.textAlign = 'right';
         offCtx.textBaseline = 'bottom';
-        offCtx.fillText(twDate, W - 28, H - 20);
+        offCtx.fillText(twDate, W - 22, H - 10);
 
         return off.toDataURL('image/png');
       },
