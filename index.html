@@ -1899,16 +1899,16 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-width: 240px;
-      min-height: 68px;
-      max-height: 82px;
-      height: 74px;
+      max-width: 300px;
+      min-height: 112px;
+      max-height: 120px;
+      height: 116px;
       margin: 6px 0;
       padding: 4px;
       border: 1px dashed #111111;
       background: #FAFAFA;
       color: #555555;
-      font-size: 12px;
+      font-size: 13px;
       letter-spacing: 1px;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -1942,12 +1942,12 @@
       position: absolute;
       top: 2px;
       right: 2px;
-      width: 26px;
-      height: 26px;
-      min-width: 26px;
-      min-height: 26px;
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      min-height: 30px;
       border: 1px solid #111111;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       color: #111111;
       display: inline-flex;
       align-items: center;
@@ -1957,8 +1957,8 @@
       z-index: 3;
     }
     .a4-sign-clear-btn svg {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
     }
     .a4-sign-clear-btn.is-confirming {
       border-color: #D9363E;
@@ -2207,50 +2207,12 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .sign-manage-card {
-      border: 1px solid var(--line-light);
-      background: #FFFFFF;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      width: 100%;
-      box-sizing: border-box;
-    }
-    .sign-manage-cat {
-      font-family: 'Noto Serif TC', serif;
-      font-size: 1rem;
-      font-weight: 700;
-      color: #111111;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--line-light);
-    }
-    .sign-manage-roles {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .sign-manage-slot-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .sign-manage-slot-wrap .a4-sign-slot {
-      max-width: 100%;
-    }
     @keyframes signSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
     .is-spinning {
       animation: signSpin 0.9s linear infinite;
-    }
-    @media (min-width: 640px) {
-      .sign-manage-roles {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-      }
     }
     
   </style>
@@ -2518,7 +2480,6 @@
           <div class="unified-sheet-header">
             <h3>報價資訊總表</h3>
             <div class="unified-sheet-actions">
-              <button type="button" class="btn btn-icon-only" onclick="SignatureManager.openQuoteSignModal()" title="估價單簽名管理" aria-label="估價單簽名管理"><i data-lucide="pen-tool"></i></button>
               <button type="button" class="btn btn-icon-only" onclick="SignatureManager.openLinkModal(['quote'])" title="產生簽署連結" aria-label="產生簽署連結"><i data-lucide="link"></i></button>
               <button type="button" class="btn btn-icon-only" onclick="QuoteManager.aiGenerateDraft(event)" title="智慧估價"><i data-lucide="sparkles"></i></button>
               <button type="button" class="btn btn-primary btn-icon-only" onclick="QuoteManager.addRowAndOpenModal()" title="新增報價項目"><i data-lucide="plus"></i></button>
@@ -2668,7 +2629,7 @@
               <button id="btn-profit-reset-edit" class="btn btn-icon-only" onclick="UIConfirm.bind(this, '還原?', () =&gt; ProfitManager.resetEditedPreview())" title="還原為系統自動計算版面">
                 <i data-lucide="rotate-ccw"></i>
               </button>
-              <button id="btn-profit-export-pdf" class="btn btn-primary btn-icon-only" style="display:none;" onclick="ProfitManager.exportPDF()" title="確認並輸出 PDF 存至雲端硬碟">
+              <button id="btn-profit-export-pdf" class="btn btn-primary btn-icon-only" onclick="ProfitManager.exportPDF()" title="輸出含簽名 PDF 存至雲端硬碟" aria-label="輸出含簽名 PDF 存至雲端硬碟">
                 <i data-lucide="file-up"></i>
               </button>
             </div>
@@ -2812,7 +2773,7 @@
                 <button id="btn-legal-reset-edit" class="btn btn-icon-only" onclick="UIConfirm.bind(this, '還原?', () =&gt; LegalManager.resetEditedDocs())" title="還原目前合約為系統預設範本">
                   <i data-lucide="rotate-ccw"></i>
                 </button>
-                <button id="btn-legal-export-pdf" class="btn btn-primary btn-icon-only" style="display:none;" onclick="LegalManager.exportAllPreviewPdf()" title="確認並輸出完整合約 PDF 存至雲端硬碟">
+                <button id="btn-legal-export-pdf" class="btn btn-primary btn-icon-only" onclick="LegalManager.exportAllPreviewPdf()" title="輸出含簽名完整合約 PDF 存至雲端硬碟" aria-label="輸出含簽名完整合約 PDF 存至雲端硬碟">
                   <i data-lucide="file-up"></i>
                 </button>
               </div>
@@ -3352,7 +3313,10 @@
           } else {
             LegalManager.renderA4Preview(false);
           }
-          if (typeof SignatureManager !== 'undefined') SignatureManager.hydrateAllSlots();
+          if (typeof SignatureManager !== 'undefined') {
+            SignatureManager.hydrateAllSlots();
+            SignatureManager.captureBaselineHashes();
+          }
 
           SaveStatus.setSaved('已與其他裝置即時同步');
         } finally {
@@ -3415,26 +3379,28 @@
             RedrawIcons();
             setTimeout(() => { btn.innerHTML = orig; RedrawIcons(); }, 1800);
           }
-          Toast.show('已複製雲端 PDF 網址');
+          Toast.show('已複製連結網址');
         } catch (e) {
           Toast.show('複製失敗，請手動選取網址', 'error');
         }
       },
-      renderResultBox(boxId, url) {
+      renderResultBox(boxId, url, downloadUrl = '') {
         const box = document.getElementById(boxId);
         if (!box) return;
-        if (!url) {
+        if (!url && !downloadUrl) {
           box.classList.remove('active');
           box.innerHTML = '';
           return;
         }
-        const safeUrl = AudioManager.escapeHtml(url);
+        const safeUrl = AudioManager.escapeHtml(url || downloadUrl);
+        const safeDl = downloadUrl ? AudioManager.escapeHtml(downloadUrl) : '';
         box.classList.add('active');
         box.innerHTML = `
-          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="pdf-result-url" title="點擊前往觀看 PDF">${safeUrl}</a>
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="pdf-result-url" title="點擊前往開啟">${safeUrl}</a>
           <div style="display:flex; gap:8px; flex-shrink:0;">
-            <button type="button" class="btn btn-icon-only" style="min-height:34px;" onclick="CopyHelper.copy('${safeUrl}', this)" title="複製 PDF 網址"><i data-lucide="copy" style="width:16px;height:16px;"></i></button>
-            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-icon-only" style="min-height:34px; text-decoration:none;" title="前往觀看 PDF"><i data-lucide="external-link" style="width:16px;height:16px;"></i></a>
+            <button type="button" class="btn btn-icon-only" style="min-height:34px;" onclick="CopyHelper.copy('${safeUrl}', this)" title="複製網址" aria-label="複製網址"><i data-lucide="copy" style="width:16px;height:16px;"></i></button>
+            ${safeDl ? `<a href="${safeDl}" target="_blank" rel="noopener noreferrer" download class="btn btn-icon-only" style="min-height:34px; text-decoration:none;" title="直接下載含簽名 PDF" aria-label="直接下載含簽名 PDF"><i data-lucide="download" style="width:16px;height:16px;"></i></a>` : ''}
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-icon-only" style="min-height:34px; text-decoration:none;" title="前往開啟" aria-label="前往開啟"><i data-lucide="external-link" style="width:16px;height:16px;"></i></a>
           </div>
         `;
         RedrawIcons();
@@ -5084,6 +5050,8 @@
 
         if (this.activeContainer) {
           SyncEngine.markInput();
+          if (this.activeMode === 'profit') ProfitManager.hasUserEdited = true;
+          if (this.activeMode === 'legal') LegalManager.hasUserEdited = true;
           A4EditableEngine.reflow(this.activeContainer, this.activeMode, true);
           this.positionToolbar();
         }
@@ -6695,8 +6663,10 @@
         const legalAddrEl = document.getElementById('legal-project-address');
         if (legalAddrEl) legalAddrEl.value = info.address;
 
+        ProfitManager.invalidatePreviewSnapshot(true);
         ProfitManager.renderPreview();
         LegalManager.renderA4Preview(false);
+        if (typeof SignatureManager !== 'undefined') SignatureManager.scheduleAutoSyncActiveLinks();
 
         const execSave = () => {
           if (StateStore.get('activeProject')) {
@@ -8389,6 +8359,7 @@
 
       async saveRowModal() {
         this.syncModalFieldsToMemory();
+        ProfitManager.invalidatePreviewSnapshot(true);
         this.renderTable();
         RowEditorModal.close();
         await this.saveAll(false);
@@ -8495,6 +8466,7 @@
 
       removeTableItem(idx) {
         StateStore.state.quotationTableItems.splice(idx, 1);
+        ProfitManager.invalidatePreviewSnapshot(true);
         this.renderTable();
         Debouncer.run('saveQuoteTable', () => this.saveAll(true));
         Toast.show('報價項目已移除');
@@ -8505,6 +8477,7 @@
           return Toast.show('目前報價總表已無項目', 'info');
         }
         StateStore.state.quotationTableItems = [];
+        ProfitManager.invalidatePreviewSnapshot(true);
         this.renderTable();
         Debouncer.run('saveQuoteTable', () => this.saveAll(true), 300, '報價總表');
         Toast.show('已清空報價資訊總表');
@@ -8546,6 +8519,7 @@
               subtotal: Number(i.subtotal) || Math.round((Number(i.quantity) || 1) * (Number(i.unitPrice) || 0))
             }));
             StateStore.state.quotationTableItems = (StateStore.state.quotationTableItems || []).concat(generatedRows);
+            ProfitManager.invalidatePreviewSnapshot(true);
             this.renderTable();
             await this.saveAll(true);
             Toast.show(`已智慧生成 ${generatedRows.length} 筆報價並寫入總表，點擊任一列即可編輯`);
@@ -8682,6 +8656,7 @@
           }
           StateStore.state.quotationTableItems = StateStore.state.quotationTableItems.concat(mappedQuotes);
           this.activeCategoryTab = 'ALL';
+          ProfitManager.invalidatePreviewSnapshot(true);
           this.renderTable();
 
           await this.saveMarkupRateToSheet(true);
@@ -8985,7 +8960,7 @@
           btnReset.style.display = this.isPreviewAll ? 'none' : 'inline-flex';
         }
         if (btnExport) {
-          btnExport.style.display = this.isPreviewAll ? 'inline-flex' : 'none';
+          btnExport.style.display = 'inline-flex';
         }
         if (this.isPreviewAll && this.editedTabHtmlMap && Object.keys(this.editedTabHtmlMap).length > 0) {
           container.innerHTML = this.buildMergedAllPagesHtml();
@@ -9040,25 +9015,29 @@
         }
 
         if (!this.editedTabHtmlMap) this.editedTabHtmlMap = {};
-        if (this.isPreviewAll) {
-          this.editedPagesHtml = this.serializeCleanSheets(container);
-          const grouped = {};
-          sheets.forEach(sh => {
-            const k = sh.getAttribute('data-tab-key') || 'summary';
-            if (!grouped[k]) grouped[k] = [];
-            grouped[k].push(sh);
-          });
-          Object.keys(grouped).forEach(k => {
-            this.editedTabHtmlMap[k] = grouped[k].map(sh => this.serializeSingleSheet(sh)).join('');
-          });
-        } else if (sheets.length > 0) {
-          const curKey = sheets[0].getAttribute('data-tab-key') || (this.allPages[this.currentPageIdx]?.tabKey) || 'summary';
-          this.editedTabHtmlMap[curKey] = this.serializeCleanSheets(container);
-          this.editedPagesHtml = this.buildMergedAllPagesHtml();
+        
+        if (this.hasUserEdited || shouldPersist) {
+          if (this.isPreviewAll) {
+            this.editedPagesHtml = this.serializeCleanSheets(container);
+            const grouped = {};
+            sheets.forEach(sh => {
+              const k = sh.getAttribute('data-tab-key') || 'summary';
+              if (!grouped[k]) grouped[k] = [];
+              grouped[k].push(sh);
+            });
+            Object.keys(grouped).forEach(k => {
+              this.editedTabHtmlMap[k] = grouped[k].map(sh => this.serializeSingleSheet(sh)).join('');
+            });
+          } else if (sheets.length > 0) {
+            const curKey = sheets[0].getAttribute('data-tab-key') || (this.allPages[this.currentPageIdx]?.tabKey) || 'summary';
+            this.editedTabHtmlMap[curKey] = this.serializeCleanSheets(container);
+            this.editedPagesHtml = this.buildMergedAllPagesHtml();
+          }
         }
 
         if (shouldPersist) {
           this.scheduleSavePreviewSnapshot();
+          if (typeof SignatureManager !== 'undefined') SignatureManager.scheduleAutoSyncActiveLinks();
         }
       },
 
@@ -9144,11 +9123,24 @@
         }).join('');
       },
 
+      invalidatePreviewSnapshot(shouldScheduleServerClear = false) {
+        this.hasUserEdited = false;
+        this.editedPagesHtml = '';
+        this.editedTabHtmlMap = {};
+        if (shouldScheduleServerClear) {
+          this.scheduleSavePreviewSnapshot();
+        }
+      },
+
       resetEditedPreview() {
+        this.hasUserEdited = false;
         this.editedPagesHtml = '';
         this.editedTabHtmlMap = {};
         this.renderPreview();
-        if (typeof SignatureManager !== 'undefined') SignatureManager.hydrateAllSlots();
+        if (typeof SignatureManager !== 'undefined') {
+          SignatureManager.hydrateAllSlots();
+          SignatureManager.scheduleAutoSyncActiveLinks();
+        }
         this.savePreviewSnapshotToServer();
         Toast.show('已還原為系統自動計算估價單版面');
       },
@@ -9183,6 +9175,7 @@
         this._lastParamKey = currentKey;
         SyncEngine.markInput();
         
+        this.invalidatePreviewSnapshot(true);
         this.renderPreview();
         
         if (immediate) {
@@ -9626,12 +9619,11 @@
           });
         });
 
-        this.allPages = builtPages;
-        if (this.currentPageIdx >= this.allPages.length) {
-          this.currentPageIdx = 0;
-        }
-        this.showCurrentPage();
-      },
+        if (res && res.url) {
+            prog.done();
+            SaveStatus.setSaved('報價已儲存並完成 PDF 匯出');
+            CopyHelper.renderResultBox('profit-pdf-result', res.url, res.downloadUrl || '');
+            const resultBox = document.getElementById('profit-pdf-result');
 
       async exportPDF() {
         const pId = StateStore.get('activeProject');
@@ -10351,7 +10343,7 @@
 
                   <div style="font-family:'Noto Serif TC', serif; font-size:1.2rem; font-weight:700; margin-bottom:36px; letter-spacing:2px;">立約書人簽章</div>
 
-                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:40px; font-size:0.95rem; line-height:2.25; margin-bottom:36px;">
+                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:40px; font-size:0.95rem; line-height:2.0; margin-bottom:20px;">
                     <div>
                       <b>甲&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;方:</b> ${p.projectName || ''}<br>
                       <b>身分證字號(統編):</b> ${p.clientId || '____________________'}<br>
@@ -10764,9 +10756,9 @@
                   </div>
 
                   <!-- 立委任契約書人簽章欄位 -->
-                  <div class="a4-sign-block" style="border-top:1.5px solid #111; padding-top:12px; margin-top:10px;">
-                    <div style="font-family:'Noto Serif TC', serif; font-size:1.05rem; font-weight:700; margin-bottom:8px;">立委任契約書人</div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; font-size:0.88rem; line-height:1.9;">
+                  <div class="a4-sign-block" style="border-top:1.5px solid #111; padding-top:10px; margin-top:8px;">
+                    <div style="font-family:'Noto Serif TC', serif; font-size:1.05rem; font-weight:700; margin-bottom:6px;">立委任契約書人</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; font-size:0.88rem; line-height:1.75;">
                       <div>
                         <b>甲&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;方:</b> ${p.projectName || ''}<br>
                         <b>負&nbsp;&nbsp;責&nbsp;&nbsp;人:</b> ____________________<br>
@@ -10823,7 +10815,7 @@
                     以上，乙方已明確告知甲方，甲方同意免除乙方責任，甲方瞭解並願自負責任，特立此切結為憑。
                   </div>
 
-                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:22px; padding-top:14px; border-top:1px solid #111111; font-size:0.9rem; line-height:1.85;">
+                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:14px; padding-top:10px; border-top:1px solid #111111; font-size:0.9rem; line-height:1.68;">
                     <div>
                       <b>立書人甲方：</b>${p.projectName || ''}<br>
                       <b>身分證字號：</b>${p.clientId || '____________________'}<br>
@@ -11035,7 +11027,7 @@
                   </table>
 
                   <!-- 雙方簽名欄位 -->
-                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:36px; margin-top:16px; padding-top:12px; border-top:1.5px solid #111111; font-size:0.88rem; line-height:1.7;">
+                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:36px; margin-top:10px; padding-top:8px; border-top:1.5px solid #111111; font-size:0.88rem; line-height:1.55;">
                     <div>
                       <b>甲方簽名：</b>
                       <div class="a4-sign-slot" data-slot-key="affidavit_p5_partyA" data-sign-role="partyA" data-doc-type="affidavit" data-slot-label="乙方聲明與承諾事項-甲方"><span>甲方簽名</span></div>
@@ -11169,11 +11161,17 @@
           }
         }
 
-        if (shouldSave) this.scheduleSaveDraft();
+        if (shouldSave) {
+          this.scheduleSaveDraft();
+          if (typeof SignatureManager !== 'undefined') SignatureManager.scheduleAutoSyncActiveLinks();
+        }
       },
 
       renderA4Preview(autoSave = true) {
-        if (autoSave) this.scheduleSaveDraft();
+        if (autoSave) {
+          this.scheduleSaveDraft();
+          if (typeof SignatureManager !== 'undefined') SignatureManager.scheduleAutoSyncActiveLinks();
+        }
         const canvas = document.getElementById('legal-preview-canvas');
         if (!canvas) return;
 
@@ -11195,7 +11193,7 @@
           btnReset.style.display = this.isPreviewAll ? 'none' : 'inline-flex';
         }
         if (btnExport) {
-          btnExport.style.display = this.isPreviewAll ? 'inline-flex' : 'none';
+          btnExport.style.display = 'inline-flex';
         }
 
         if (this.isPreviewAll) {
@@ -11269,8 +11267,8 @@
           if (res && res.url) {
             prog.done();
             SaveStatus.setSaved('完整合約 PDF 已存至雲端');
-            CopyHelper.renderResultBox('legal-pdf-result', res.url);
-            Toast.show('完整合約 PDF 已儲存至雲端硬碟');
+            CopyHelper.renderResultBox('legal-pdf-result', res.url, res.downloadUrl || '');
+            Toast.show('完整合約 PDF 已儲存至雲端硬碟，可直接下載');
           } else {
             prog.stop();
           }
@@ -11420,6 +11418,7 @@
               StateStore.state.audioHistory = res.audioHistory || [];
               StateStore.state.signSlots = (res.signSlots && typeof res.signSlots === 'object') ? { ...res.signSlots } : {};
               StateStore.state.signLinks = Array.isArray(res.signLinks) ? [...res.signLinks] : [];
+              if (typeof SignatureManager !== 'undefined') SignatureManager.prepareForProjectLoad();
               CategoryCombo.hydrate(res.categoryHistory || [], res.deletedCategories || []);
               AudioManager.sessionClips = [];
               AudioManager.renderClipsAccordion();
@@ -11517,7 +11516,10 @@
                 const inF = document.getElementById('profit-input-fee'); if (inF) inF.value = 8;
                 ProfitManager.renderPreview();
               }
-              if (typeof SignatureManager !== 'undefined') SignatureManager.hydrateAllSlots();
+              if (typeof SignatureManager !== 'undefined') {
+                SignatureManager.hydrateAllSlots();
+                SignatureManager.finishProjectLoad(!isFromCache);
+              }
 
               if (!isFromCache) {
                 try {
@@ -11662,6 +11664,7 @@
         StateStore.state.audioHistory = [];
         StateStore.state.signSlots = {};
         StateStore.state.signLinks = [];
+        if (typeof SignatureManager !== 'undefined') SignatureManager.resetSyncState();
         StateStore.state.activeRecordIdx = 0;
         AudioManager.sessionClips = [];
         AudioManager.renderClipsAccordion();
@@ -11932,6 +11935,7 @@
           this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
           this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
           this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+          this.canvas.addEventListener('lostpointercapture', (e) => this.onPointerUp(e));
         } else {
           this.canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
           this.canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
@@ -11944,10 +11948,18 @@
           requestAnimationFrame(() => this.resizeCanvas());
         };
         window.addEventListener('resize', onViewportResize);
-        window.addEventListener('orientationchange', () => setTimeout(onViewportResize, 120));
+        window.addEventListener('orientationchange', () => {
+          setTimeout(onViewportResize, 120);
+          setTimeout(onViewportResize, 320);
+        });
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', onViewportResize);
         }
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.isOpen && !this.isSubmitting) {
+            this.close();
+          }
+        });
       },
 
       open(opts) {
@@ -12175,6 +12187,24 @@
         this.redraw();
       },
 
+      getTaiwanDateString() {
+        try {
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Taipei',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).formatToParts(new Date());
+          const map = {};
+          parts.forEach(p => { map[p.type] = p.value; });
+          if (map.year && map.month && map.day) {
+            return `${map.year}/${map.month}/${map.day}`;
+          }
+        } catch (e) {}
+        const d = new Date(Date.now() + (8 * 60 + new Date().getTimezoneOffset()) * 60000);
+        return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      },
+
       exportPngDataUrl() {
         const W = 900;
         const H = 360;
@@ -12185,34 +12215,71 @@
         offCtx.fillStyle = '#FFFFFF';
         offCtx.fillRect(0, 0, W, H);
 
-        const padX = 32;
-        const padTop = 18;
-        const dateReserveH = 56;
-        const maxDrawW = W - padX * 2;
-        const maxDrawH = H - dateReserveH - padTop;
+        
         const srcW = Math.max(1, this.canvasCssW);
         const srcH = Math.max(1, this.canvasCssH);
-        const fitScale = Math.min(maxDrawW / srcW, maxDrawH / srcH);
-        const drawW = srcW * fitScale;
-        const drawH = srcH * fitScale;
+        let minX = srcW;
+        let maxX = 0;
+        let minY = srcH;
+        let maxY = 0;
+        let hasPoint = false;
+
+        this.strokes.forEach(st => {
+          (st || []).forEach(p => {
+            const px = p.x * srcW;
+            const py = p.y * srcH;
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+            hasPoint = true;
+          });
+        });
+
+        let cropX = 0;
+        let cropY = 0;
+        let cropW = srcW;
+        let cropH = srcH;
+        if (hasPoint) {
+          const rawW = Math.max(1, maxX - minX);
+          const rawH = Math.max(1, maxY - minY);
+          const margin = Math.max(rawW, rawH) * 0.06;
+          const cx = (minX + maxX) / 2;
+          const cy = (minY + maxY) / 2;
+          cropW = Math.max(rawW + margin * 2, 120);
+          cropH = Math.max(rawH + margin * 2, 48);
+          cropX = cx - cropW / 2;
+          cropY = cy - cropH / 2;
+        }
+
+        const padX = 24;
+        const padTop = 14;
+        const dateReserveH = 60;
+        const maxDrawW = W - padX * 2;
+        const maxDrawH = H - dateReserveH - padTop;
+        const fitScale = Math.min(maxDrawW / cropW, maxDrawH / cropH);
+        const drawW = cropW * fitScale;
+        const drawH = cropH * fitScale;
         const offsetX = padX + (maxDrawW - drawW) / 2;
         const offsetY = padTop + (maxDrawH - drawH) / 2;
 
-        const exportLineW = Math.max(4.5, Math.min(8, Math.min(drawW, drawH) * 0.018));
-        this.drawStrokeList(offCtx, this.strokes, offsetX, offsetY, drawW, drawH, exportLineW);
+        const fittedStrokes = this.strokes.map(st =>
+          (st || []).map(p => ({
+            x: (p.x * srcW - cropX) / cropW,
+            y: (p.y * srcH - cropY) / cropH
+          }))
+        );
 
-        const twDate = new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Taipei',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit'
-        }).format(new Date()).replace(/-/g, '/');
+        const exportLineW = Math.max(5.5, Math.min(10, Math.min(drawW, drawH) * 0.024));
+        this.drawStrokeList(offCtx, fittedStrokes, offsetX, offsetY, drawW, drawH, exportLineW);
 
-        offCtx.fillStyle = '#444444';
-        offCtx.font = '24px "Noto Sans TC", sans-serif';
+        
+        const twDate = this.getTaiwanDateString();
+        offCtx.fillStyle = '#333333';
+        offCtx.font = '38px "Inter", "Noto Sans TC", sans-serif';
         offCtx.textAlign = 'right';
         offCtx.textBaseline = 'bottom';
-        offCtx.fillText(twDate, W - 28, H - 20);
+        offCtx.fillText(twDate, W - 22, H - 10);
 
         return off.toDataURL('image/png');
       },
@@ -12243,6 +12310,10 @@
 
     const SignatureManager = {
       eventsBound: false,
+      autoSyncTimer: null,
+      lastSyncedHashes: {},
+      isAutoSyncing: false,
+      suppressAutoSync: false,
       lastModalDocTypes: ['design', 'constr', 'affidavit'],
       docTypeLabels: {
         quote: '估價單',
@@ -12266,12 +12337,133 @@
           }
           const slotEl = e.target.closest('.a4-sign-slot');
           if (!slotEl) return;
-          if (slotEl.closest('#quote-preview-container, #legal-preview-canvas, #row-editor-body')) {
+          if (slotEl.closest('#quote-preview-container, #legal-preview-canvas')) {
             e.preventDefault();
             e.stopPropagation();
             this.openSlotForSignature(slotEl);
           }
         }, true);
+      },
+
+      resetSyncState() {
+        if (this.autoSyncTimer) {
+          clearTimeout(this.autoSyncTimer);
+          this.autoSyncTimer = null;
+        }
+        this.lastSyncedHashes = {};
+        this.suppressAutoSync = false;
+      },
+
+      prepareForProjectLoad() {
+        if (this.autoSyncTimer) {
+          clearTimeout(this.autoSyncTimer);
+          this.autoSyncTimer = null;
+        }
+        this.lastSyncedHashes = {};
+        this.suppressAutoSync = true;
+      },
+
+      finishProjectLoad(captureBaseline = false) {
+        this.suppressAutoSync = false;
+        if (captureBaseline) {
+          this.captureBaselineHashes();
+        }
+      },
+
+      computeHash(str) {
+        const s = String(str || '');
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36) + '_' + s.length;
+      },
+
+      captureBaselineHashes() {
+        const links = Array.isArray(StateStore.state.signLinks) ? StateStore.state.signLinks : [];
+        if (links.length === 0) {
+          this.lastSyncedHashes = {};
+          return;
+        }
+        const prevSuppress = this.suppressAutoSync;
+        this.suppressAutoSync = true;
+        try {
+          this.lastSyncedHashes = {};
+          links.forEach(link => {
+            if (!link || !link.taskId || !Array.isArray(link.docTypes) || link.docTypes.length === 0) return;
+            try {
+              const { snapshotHtml } = this.buildBundleSnapshot(link.docTypes);
+              this.lastSyncedHashes[link.taskId] = this.computeHash(snapshotHtml);
+            } catch (e) {}
+          });
+        } finally {
+          this.suppressAutoSync = prevSuppress;
+        }
+      },
+
+      scheduleAutoSyncActiveLinks() {
+        const pId = StateStore.get('activeProject');
+        const links = Array.isArray(StateStore.state.signLinks) ? StateStore.state.signLinks : [];
+        if (!pId || links.length === 0 || this.suppressAutoSync || this.isAutoSyncing || SyncEngine.isPulling) return;
+        if (this.autoSyncTimer) clearTimeout(this.autoSyncTimer);
+        this.autoSyncTimer = setTimeout(() => {
+          this.autoSyncTimer = null;
+          this.runAutoSyncActiveLinks();
+        }, 1800);
+      },
+
+      async runAutoSyncActiveLinks() {
+        const pId = StateStore.get('activeProject');
+        const links = Array.isArray(StateStore.state.signLinks) ? StateStore.state.signLinks : [];
+        if (!pId || links.length === 0 || this.isAutoSyncing || SyncEngine.isPulling) return;
+
+        this.isAutoSyncing = true;
+        let syncedCount = 0;
+        try {
+          for (let i = 0; i < links.length; i++) {
+            const link = links[i];
+            if (!link || !link.taskId || !Array.isArray(link.docTypes) || link.docTypes.length === 0) continue;
+            if (StateStore.get('activeProject') !== pId) break;
+            let built;
+            try {
+              built = this.buildBundleSnapshot(link.docTypes);
+            } catch (e) {
+              continue;
+            }
+            const nextHash = this.computeHash(built.snapshotHtml);
+            if (this.lastSyncedHashes[link.taskId] === nextHash) continue;
+
+            try {
+              const res = await ApiQueue.sendRequest('refreshSignBundleSnapshot', {
+                projectId: pId,
+                taskId: link.taskId,
+                token: link.token,
+                docTypes: link.docTypes,
+                snapshotHtml: built.snapshotHtml,
+                expectedSlots: built.expectedSlots,
+                ua: navigator.userAgent || ''
+              });
+              if (res && StateStore.get('activeProject') === pId) {
+                this.lastSyncedHashes[link.taskId] = nextHash;
+                link.status = res.status || link.status;
+                syncedCount++;
+              }
+            } catch (err) {
+              console.warn('自動同步簽署快照失敗:', err);
+            }
+          }
+          if (syncedCount > 0) {
+            const listEl = document.getElementById('sign-link-history-list');
+            if (listEl) {
+              listEl.innerHTML = this.renderLinkHistoryListHtml();
+              RedrawIcons();
+            }
+            SaveStatus.setSaved('已自動同步最新內容至簽署連結');
+          }
+        } finally {
+          this.isAutoSyncing = false;
+        }
       },
 
       cleanCategoryForSlot(category) {
@@ -12400,7 +12592,17 @@
           if (info && info.url) {
             el.classList.add('is-signed');
             el.title = '點擊可重新簽名';
+            const fid = String(info.fileId || '').trim() || ((String(info.url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(info.url).match(/id=([a-zA-Z0-9_-]+)/) || [])[1] || '');
             el.innerHTML = `<img src="${AudioManager.escapeHtml(info.url)}" alt="簽名"><button type="button" class="a4-sign-clear-btn" title="清除此簽名" aria-label="清除此簽名" contenteditable="false"><i data-lucide="x"></i></button>`;
+            const imgEl = el.querySelector('img');
+            if (imgEl && fid) {
+              imgEl.onerror = function() {
+                if (!this.dataset.fallbackStep) {
+                  this.dataset.fallbackStep = '1';
+                  this.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(fid)}=w1000`;
+                }
+              };
+            }
           } else {
             el.classList.remove('is-signed');
             el.title = '點擊開啟全螢幕簽名板';
@@ -12413,10 +12615,6 @@
       hydrateAllSlots() {
         this.hydrateContainerSlots(document.getElementById('quote-preview-container'));
         this.hydrateContainerSlots(document.getElementById('legal-preview-canvas'));
-        const modalBody = document.getElementById('row-editor-body');
-        if (modalBody && RowEditorModal.isOpen) {
-          this.hydrateContainerSlots(modalBody);
-        }
       },
 
       getUniqueCategoriesFromQuotes() {
@@ -12468,7 +12666,7 @@
         const docType = slotEl.getAttribute('data-doc-type') || 'quote';
         if (!slotKey) return;
 
-        const containerEl = slotEl.closest('#quote-preview-container, #legal-preview-canvas, #row-editor-body');
+        const containerEl = slotEl.closest('#quote-preview-container, #legal-preview-canvas');
         const { keys: sameRoleKeys, labels: slotLabels } = this.collectSameRoleKeys(docType, role, slotKey, containerEl);
 
         SignaturePadModal.open({
@@ -12550,52 +12748,6 @@
         }
       },
 
-      openQuoteSignModal() {
-        const pId = StateStore.get('activeProject');
-        if (!pId) {
-          Toast.show('請先選擇或新建專案', 'error');
-          return;
-        }
-        const cats = this.getUniqueCategoriesFromQuotes();
-        if (cats.length === 0) {
-          Toast.show('目前無報價工種可簽名，請先新增項目', 'info');
-          return;
-        }
-        const bodyHtml = `
-          <div style="font-size:0.86rem; color:var(--text-secondary);">點擊虛線簽名框即可開啟全螢幕簽名板，完成後自動壓印日期。</div>
-          ${cats.map(cat => {
-            const clean = this.cleanCategoryForSlot(cat);
-            const slotA = this.buildSlotHtml({ slotKey: `quote_${clean}_partyA`, role: 'partyA', docType: 'quote', label: `估價單-${cat}-甲方`, alignRight: false });
-            const slotB = this.buildSlotHtml({ slotKey: `quote_${clean}_partyB`, role: 'partyB', docType: 'quote', label: `估價單-${cat}-乙方`, alignRight: false });
-            return `
-              <div class="sign-manage-card">
-                <div class="sign-manage-cat">${AudioManager.escapeHtml(cat)}</div>
-                <div class="sign-manage-roles">
-                  <div class="sign-manage-slot-wrap">
-                    <label class="row-modal-label">甲方</label>
-                    ${slotA}
-                  </div>
-                  <div class="sign-manage-slot-wrap">
-                    <label class="row-modal-label">乙方</label>
-                    ${slotB}
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        `;
-        const footerHtml = `
-          <button type="button" class="sign-icon-sq" onclick="SignatureManager.openLinkModal(['quote'])" title="產生簽署連結" aria-label="產生簽署連結"><i data-lucide="link"></i></button>
-          <button type="button" class="sign-icon-sq primary" onclick="RowEditorModal.close()" title="完成關閉" aria-label="完成關閉"><i data-lucide="check"></i></button>
-        `;
-        RowEditorModal.open({
-          title: '簽名管理',
-          bodyHtml: bodyHtml,
-          footerHtml: footerHtml,
-          onOpen: (bodyEl) => this.hydrateContainerSlots(bodyEl)
-        });
-      },
-
       sanitizeSnapshotHtml(rawHtml) {
         const tmp = document.createElement('div');
         tmp.innerHTML = String(rawHtml || '');
@@ -12629,76 +12781,82 @@
       },
 
       buildBundleSnapshot(docTypes) {
-        const selected = Array.isArray(docTypes) ? docTypes : [];
-        const parts = [];
+        const prevSuppress = this.suppressAutoSync;
+        this.suppressAutoSync = true;
+        try {
+          const selected = Array.isArray(docTypes) ? docTypes : [];
+          const parts = [];
 
-        if (selected.includes('quote')) {
-          const quoteItems = StateStore.state.quotationTableItems || [];
-          if (quoteItems.length === 0) {
-            throw new Error('目前無報價工項可打包估價單');
-          }
-          const qContainer = document.getElementById('quote-preview-container');
-          if (qContainer && qContainer.querySelectorAll('.a4-sheet').length > 0 && ProfitManager.hasUserEdited && !ProfitManager.isPreviewAll) {
-            ProfitManager.syncEditedDomAndPageNumbers(false);
-          } else if (!ProfitManager.allPages || ProfitManager.allPages.length === 0) {
-            ProfitManager.renderPreview();
-          }
-          const rawQuote = (ProfitManager.editedTabHtmlMap && Object.keys(ProfitManager.editedTabHtmlMap).length > 0)
-            ? ProfitManager.buildMergedAllPagesHtml()
-            : (ProfitManager.allPages || []).map(tp => `
-                <div class="a4-sheet" data-tab-key="${AudioManager.escapeHtml(tp.tabKey)}" data-tab-title="${AudioManager.escapeHtml(tp.tabTitle)}">
-                  <div class="a4-body-page">
-                    <div>${tp.bodyHtml}</div>
-                    <div class="a4-page-footer">— 第 1 頁，共 1 頁 —</div>
+          if (selected.includes('quote')) {
+            const quoteItems = StateStore.state.quotationTableItems || [];
+            if (quoteItems.length === 0) {
+              throw new Error('目前無報價工項可打包估價單');
+            }
+            const qContainer = document.getElementById('quote-preview-container');
+            if (qContainer && qContainer.querySelectorAll('.a4-sheet').length > 0 && ProfitManager.hasUserEdited && !ProfitManager.isPreviewAll) {
+              ProfitManager.syncEditedDomAndPageNumbers(false);
+            } else if (!ProfitManager.allPages || ProfitManager.allPages.length === 0) {
+              ProfitManager.renderPreview();
+            }
+            const rawQuote = (ProfitManager.editedTabHtmlMap && Object.keys(ProfitManager.editedTabHtmlMap).length > 0)
+              ? ProfitManager.buildMergedAllPagesHtml()
+              : (ProfitManager.allPages || []).map(tp => `
+                  <div class="a4-sheet" data-tab-key="${AudioManager.escapeHtml(tp.tabKey)}" data-tab-title="${AudioManager.escapeHtml(tp.tabTitle)}">
+                    <div class="a4-body-page">
+                      <div>${tp.bodyHtml}</div>
+                      <div class="a4-page-footer">— 第 1 頁，共 1 頁 —</div>
+                    </div>
                   </div>
-                </div>
-              `).join('');
-          const quoteWithSlots = this.ensureSignSlotsInHtml(rawQuote, 'quote');
-          const quotePaginated = A4PrintPaginator.paginateHtmlString(quoteWithSlots, 'profit');
-          parts.push(quotePaginated);
-        }
+                `).join('');
+            const quoteWithSlots = this.ensureSignSlotsInHtml(rawQuote, 'quote');
+            const quotePaginated = A4PrintPaginator.paginateHtmlString(quoteWithSlots, 'profit');
+            parts.push(quotePaginated);
+          }
 
-        const legalSelected = selected.filter(d => d === 'design' || d === 'constr' || d === 'affidavit');
-        if (legalSelected.length > 0) {
-          const lCanvas = document.getElementById('legal-preview-canvas');
-          if (lCanvas && lCanvas.querySelectorAll('.a4-sheet').length > 0 && LegalManager.hasUserEdited && !LegalManager.isPreviewAll) {
-            LegalManager.syncEditedDomAndPageNumbers(false);
+          const legalSelected = selected.filter(d => d === 'design' || d === 'constr' || d === 'affidavit');
+          if (legalSelected.length > 0) {
+            const lCanvas = document.getElementById('legal-preview-canvas');
+            if (lCanvas && lCanvas.querySelectorAll('.a4-sheet').length > 0 && LegalManager.hasUserEdited && !LegalManager.isPreviewAll) {
+              LegalManager.syncEditedDomAndPageNumbers(false);
+            }
+            const p = LegalManager.getParams();
+            let legalRaw = '';
+            if (legalSelected.includes('design')) {
+              legalRaw += LegalManager.wrapDocGroupHtml('design_cover', LegalManager.getResolvedDocHtml('design_cover', p));
+              legalRaw += LegalManager.wrapDocGroupHtml('design_body', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('design_body', p), 'design'));
+            }
+            if (legalSelected.includes('constr')) {
+              legalRaw += LegalManager.wrapDocGroupHtml('constr_cover', LegalManager.getResolvedDocHtml('constr_cover', p));
+              legalRaw += LegalManager.wrapDocGroupHtml('constr_body', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('constr_body', p), 'constr'));
+            }
+            if (legalSelected.includes('affidavit')) {
+              legalRaw += LegalManager.wrapDocGroupHtml('affidavit', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('affidavit', p), 'affidavit'));
+            }
+            const legalPaginated = A4PrintPaginator.paginateHtmlString(legalRaw, 'legal');
+            parts.push(legalPaginated);
           }
-          const p = LegalManager.getParams();
-          let legalRaw = '';
-          if (legalSelected.includes('design')) {
-            legalRaw += LegalManager.wrapDocGroupHtml('design_cover', LegalManager.getResolvedDocHtml('design_cover', p));
-            legalRaw += LegalManager.wrapDocGroupHtml('design_body', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('design_body', p), 'design'));
-          }
-          if (legalSelected.includes('constr')) {
-            legalRaw += LegalManager.wrapDocGroupHtml('constr_cover', LegalManager.getResolvedDocHtml('constr_cover', p));
-            legalRaw += LegalManager.wrapDocGroupHtml('constr_body', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('constr_body', p), 'constr'));
-          }
-          if (legalSelected.includes('affidavit')) {
-            legalRaw += LegalManager.wrapDocGroupHtml('affidavit', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('affidavit', p), 'affidavit'));
-          }
-          const legalPaginated = A4PrintPaginator.paginateHtmlString(legalRaw, 'legal');
-          parts.push(legalPaginated);
-        }
 
-        const mergedCleanHtml = this.sanitizeSnapshotHtml(parts.join(''));
-        const tmp = document.createElement('div');
-        tmp.innerHTML = mergedCleanHtml;
-        const expectedSlots = [];
-        const seen = {};
-        tmp.querySelectorAll('.a4-sign-slot').forEach(el => {
-          const slotKey = el.getAttribute('data-slot-key') || '';
-          if (!slotKey || seen[slotKey]) return;
-          seen[slotKey] = true;
-          expectedSlots.push({
-            slotKey: slotKey,
-            role: el.getAttribute('data-sign-role') === 'partyB' ? 'partyB' : 'partyA',
-            docType: el.getAttribute('data-doc-type') || 'quote',
-            label: el.getAttribute('data-slot-label') || slotKey
+          const mergedCleanHtml = this.sanitizeSnapshotHtml(parts.join(''));
+          const tmp = document.createElement('div');
+          tmp.innerHTML = mergedCleanHtml;
+          const expectedSlots = [];
+          const seen = {};
+          tmp.querySelectorAll('.a4-sign-slot').forEach(el => {
+            const slotKey = el.getAttribute('data-slot-key') || '';
+            if (!slotKey || seen[slotKey]) return;
+            seen[slotKey] = true;
+            expectedSlots.push({
+              slotKey: slotKey,
+              role: el.getAttribute('data-sign-role') === 'partyB' ? 'partyB' : 'partyA',
+              docType: el.getAttribute('data-doc-type') || 'quote',
+              label: el.getAttribute('data-slot-label') || slotKey
+            });
           });
-        });
 
-        return { snapshotHtml: mergedCleanHtml, expectedSlots };
+          return { snapshotHtml: mergedCleanHtml, expectedSlots };
+        } finally {
+          this.suppressAutoSync = prevSuppress;
+        }
       },
 
       renderLinkHistoryListHtml() {
@@ -12721,7 +12879,8 @@
               <div class="sign-link-actions">
                 <button type="button" class="sign-icon-sq" onclick="CopyHelper.copy('${safeUrl}', this)" title="複製簽署網址" aria-label="複製簽署網址"><i data-lucide="copy"></i></button>
                 <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="sign-icon-sq" style="text-decoration:none;" title="開啟簽署頁面" aria-label="開啟簽署頁面"><i data-lucide="external-link"></i></a>
-                <button type="button" class="sign-icon-sq" onclick="SignatureManager.refreshExistingLink(${idx}, this)" title="更新文件快照並保留既有簽名" aria-label="更新文件快照並保留既有簽名"><i data-lucide="refresh-cw"></i></button>
+                <button type="button" class="sign-icon-sq" onclick="SignatureManager.refreshExistingLink(${idx}, this)" title="立即同步最新文件快照並保留既有簽名" aria-label="立即同步最新文件快照並保留既有簽名"><i data-lucide="refresh-cw"></i></button>
+                <button type="button" class="sign-icon-sq primary" onclick="SignatureManager.downloadPdfFromLink(${idx}, this)" title="下載含簽名檔 PDF" aria-label="下載含簽名檔 PDF"><i data-lucide="file-down"></i></button>
               </div>
             </div>
           `;
@@ -12768,6 +12927,13 @@
           bodyHtml: bodyHtml,
           footerHtml: footerHtml
         });
+
+        
+        if (this.autoSyncTimer) {
+          clearTimeout(this.autoSyncTimer);
+          this.autoSyncTimer = null;
+          this.runAutoSyncActiveLinks();
+        }
       },
 
       async createLinkFromModal(btn) {
@@ -12801,6 +12967,7 @@
           });
           if (res && res.signUrl) {
             if (!Array.isArray(StateStore.state.signLinks)) StateStore.state.signLinks = [];
+            this.lastSyncedHashes[res.taskId] = this.computeHash(snapshotHtml);
             StateStore.state.signLinks.unshift({
               taskId: res.taskId,
               token: res.token,
@@ -12852,6 +13019,7 @@
             ua: navigator.userAgent || ''
           });
           if (res) {
+            this.lastSyncedHashes[link.taskId] = this.computeHash(snapshotHtml);
             link.status = res.status || link.status;
             const listEl = document.getElementById('sign-link-history-list');
             if (listEl) listEl.innerHTML = this.renderLinkHistoryListHtml();
@@ -12862,6 +13030,78 @@
         } catch (err) {
           SaveStatus.setError('更新快照失敗');
           Toast.show('更新失敗: ' + (err.message || err), 'error');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+            RedrawIcons();
+          }
+        }
+      },
+
+      async downloadPdfFromLink(idx, btn) {
+        const pId = StateStore.get('activeProject');
+        const link = (StateStore.state.signLinks || [])[idx];
+        if (!pId || !link) return;
+
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<i data-lucide="loader" class="is-spinning"></i>';
+          RedrawIcons();
+        }
+        SaveStatus.setSaving('正在產製含簽名檔 PDF...', 70);
+        Toast.show('正在整合最新內容與雙方簽名檔產製 PDF...', 'info');
+
+        try {
+          const docTypes = Array.isArray(link.docTypes) && link.docTypes.length > 0 ? link.docTypes : ['quote'];
+          const { snapshotHtml } = this.buildBundleSnapshot(docTypes);
+          const onlyQuote = docTypes.length === 1 && docTypes[0] === 'quote';
+          let res;
+
+          if (onlyQuote) {
+            res = await ApiQueue.sendRequest('generateQuotePdf', {
+              projectId: pId,
+              items: StateStore.state.quotationTableItems || [],
+              discount: Number(document.getElementById('profit-input-discount')?.value) || 0,
+              managementFeeRate: Number(document.getElementById('profit-input-fee')?.value) || 8,
+              includeTax: document.getElementById('profit-include-tax') ? document.getElementById('profit-include-tax').checked : true,
+              sheetsHtml: snapshotHtml
+            });
+          } else {
+            const p = LegalManager.getParams();
+            const gradBgUrl = LegalManager.buildGradientBgDataUrl();
+            const exportHtml = snapshotHtml.replace(
+              /<div class="a4-cover-page">/g,
+              `<div class="a4-cover-page"><img src="${gradBgUrl}" style="position:absolute;top:0;left:0;width:794px;height:1123px;z-index:0;">`
+            );
+            res = await ApiQueue.sendRequest('exportLegalPreviewPdf', {
+              projectId: pId,
+              projectName: p.projectName || pId,
+              sheetsHtml: exportHtml
+            });
+          }
+
+          if (res && (res.downloadUrl || res.url)) {
+            const dlUrl = res.downloadUrl || res.url;
+            CopyHelper.renderResultBox('sign-link-result-box', res.url || dlUrl, dlUrl);
+            const a = document.createElement('a');
+            a.href = dlUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.setAttribute('download', res.fileName || '');
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            SaveStatus.setSaved('已產製含簽名 PDF');
+            Toast.show('已產製含簽名 PDF，如未自動下載請點擊上方下載圖示');
+          } else {
+            SaveStatus.setError('PDF 產製未回傳連結');
+            Toast.show('PDF 產製完成但未取得下載連結', 'error');
+          }
+        } catch (err) {
+          SaveStatus.setError('含簽名 PDF 產製失敗');
+          Toast.show('產製失敗: ' + (err.message || err), 'error');
         } finally {
           if (btn) {
             btn.disabled = false;
