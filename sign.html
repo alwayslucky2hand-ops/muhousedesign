@@ -1,1 +1,1563 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <title>線上電子簽署 - 暮川設計</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-pure: #FFFFFF;
+      --bg-canvas: #EAEAEA;
+      --text-primary: #111111;
+      --text-secondary: #555555;
+      --text-muted: #888888;
+      --line-dark: #111111;
+      --line-light: #E0E0E0;
+      --danger: #D9363E;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      font-size: 14px !important;
+      -webkit-text-size-adjust: 100% !important;
+      -moz-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: var(--bg-pure) !important;
+      color: var(--text-primary) !important;
+      font-size: 14px !important;
+      line-height: 1.6;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: clip;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .brand-serif {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    .sign-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--line-dark);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 12px calc(16px + env(safe-area-inset-left, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sign-topbar-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .sign-topbar-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .sign-topbar-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      overflow-wrap: break-word;
+    }
+
+    .sign-topbar-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sign-progress-badge {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      border: 1px solid var(--line-dark);
+      padding: 6px 12px;
+      background: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line-dark);
+      background: #FFFFFF;
+      color: #111111;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #FAFAFA;
+    }
+
+    .icon-btn:active {
+      opacity: 0.72;
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.primary {
+      background: #111111;
+      color: #FFFFFF;
+      border-color: #111111;
+    }
+
+    .icon-btn.primary:hover {
+      background: #333333;
+    }
+
+    .icon-btn.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: #FFF1F0;
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 1.5;
+    }
+
+    .sign-hint-bar {
+      width: 100%;
+      padding: 12px 16px;
+      background: #FAFAFA;
+      border-bottom: 1px solid var(--line-light);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      text-align: center;
+      overflow-wrap: break-word;
+    }
+
+    .sign-state-card {
+      max-width: 520px;
+      width: calc(100% - 32px);
+      margin: 64px auto;
+      padding: 36px 24px;
+      border: 1px solid var(--line-dark);
+      background: #FFFFFF;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sign-state-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--text-primary);
+    }
+
+    .sign-state-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      overflow-wrap: break-word;
+    }
+
+    .a4-viewport-container {
+      background: var(--bg-canvas);
+      padding: 28px 12px 48px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y pinch-zoom;
+      min-height: calc(100dvh - 140px);
+    }
+
+    .a4-sheet-frame {
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      background: #FFFFFF;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    .a4-sheet {
+      width: 794px;
+      height: 1123px;
+      background: #FFFFFF !important;
+      border: 1px solid #D1D5DB;
+      position: relative;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      overflow: hidden;
+      transform-origin: top left;
+    }
+
+    .a4-body-page {
+      padding: 46px 54px 72px 54px;
+      color: #111111 !important;
+      font-size: 13.5px;
+      line-height: 1.65;
+      font-family: 'Noto Sans TC', sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      height: 100%;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    .a4-section-header {
+      flex: 0 0 auto;
+      width: 100%;
+    }
+
+    .a4-section-body {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .a4-flow-line {
+      min-height: 1.55em;
+      margin: 0;
+    }
+
+    .a4-spacer-line {
+      min-height: 1.55em;
+      line-height: 1.55;
+      font-size: 13.5px;
+      margin: 0;
+    }
+
+    .a4-page-footer {
+      position: absolute;
+      bottom: 24px;
+      left: 54px;
+      right: 54px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #888888;
+      padding-top: 10px;
+      border-top: 1px solid #EEEEEE;
+      background: #FFFFFF;
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+
+    .a4-cover-page {
+      background: linear-gradient(180deg, #797880 0%, #606675 30%, #4a505e 50%, #2e394b 80%, #222d3b 100%) !important;
+      color: #FFFFFF !important;
+      width: 794px;
+      height: 1123px;
+      position: relative;
+      box-sizing: border-box;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover-emblem-badge {
+      position: absolute;
+      top: 80px;
+      left: 66px;
+      width: 96px;
+      height: 144px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .cover-mid-project-block {
+      position: absolute;
+      top: 540px;
+      right: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .cover-mid-project-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #FFFFFF;
+      padding-right: 56px;
+      text-align: right;
+    }
+
+    .cover-mid-line {
+      width: 440px;
+      height: 2px;
+      background-color: #FFFFFF;
+      margin-top: 10px;
+      align-self: flex-end;
+    }
+
+    .cover-bottom-block {
+      position: absolute;
+      bottom: 76px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-contract-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #FFFFFF;
+      text-align: right;
+      padding-right: 56px;
+      margin-bottom: 12px;
+    }
+
+    .cover-bottom-sign-group {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .cover-bottom-left-line {
+      position: absolute;
+      left: 0;
+      bottom: 25px;
+      height: 2px;
+      background-color: #FFFFFF;
+      width: calc(100% - 370px);
+    }
+
+    .cover-company-box {
+      text-align: right;
+      padding-right: 56px;
+      z-index: 1;
+    }
+
+    .cover-company-name {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #FFFFFF;
+      margin-bottom: 2px;
+    }
+
+    .cover-company-en {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: #FFFFFF;
+      opacity: 0.95;
+    }
+
+    .a4-body-page h2 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.55rem;
+      text-align: center;
+      letter-spacing: 3px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #111111;
+    }
+
+    .a4-clause-title {
+      font-family: 'Noto Serif TC', serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 16px 0 6px 0;
+      color: #000000;
+    }
+
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px 0;
+    }
+
+    .a4-table th, .a4-table td {
+      border: 1px solid #111111;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .a4-table th {
+      background: #F4F4F4 !important;
+      font-weight: 600;
+    }
+
+    .a4-terms-box {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #111111;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      background: #FAFAFA;
+      font-size: 0.82rem;
+      line-height: 1.75;
+      color: #222222;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .a4-terms-box > div,
+    .a4-terms-box > p {
+      margin: 0;
+      padding: 0;
+      border: none !important;
+      background: transparent !important;
+    }
+
+    .a4-sign-block {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .a4-sign-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 240px;
+      min-height: 68px;
+      max-height: 82px;
+      height: 74px;
+      margin: 6px 0;
+      padding: 4px;
+      border: 1px dashed #111111;
+      background: #FAFAFA;
+      color: #555555;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .a4-sign-slot.align-right {
+      margin-left: auto;
+    }
+
+    .a4-sign-slot:hover {
+      background: #F2F2F2;
+    }
+
+    .a4-sign-slot.is-signed {
+      border: 1px solid #111111;
+      background: #FFFFFF;
+      padding: 2px 4px;
+    }
+
+    .a4-sign-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+
+    .a4-sign-clear-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      min-height: 26px;
+      border: 1px solid #111111;
+      background: rgba(255, 255, 255, 0.94);
+      color: #111111;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      z-index: 3;
+    }
+
+    .a4-sign-clear-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .a4-sign-clear-btn.is-confirming {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: #FFF1F0;
+    }
+
+    .sign-pad-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 10100;
+      background: #FFFFFF;
+      display: none;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      overflow: hidden;
+    }
+
+    .sign-pad-overlay.active {
+      display: flex;
+    }
+
+    .sign-pad-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line-dark);
+      background: #FFFFFF;
+    }
+
+    .sign-pad-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sign-pad-role {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #111111;
+    }
+
+    .sign-pad-hint {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      overflow-wrap: break-word;
+    }
+
+    .sign-pad-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      padding: 12px 16px;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      background: #FAFAFA;
+      overflow: hidden;
+    }
+
+    .sign-pad-canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--line-dark);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .sign-pad-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #FFFFFF;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overscroll-behavior: contain;
+    }
+
+    .sign-pad-baseline {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 22%;
+      height: 1px;
+      background: #E0E0E0;
+      pointer-events: none;
+    }
+
+    .sign-pad-apply-all {
+      flex: 0 0 auto;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--line-light);
+      background: #FFFFFF;
+      font-size: 0.9rem;
+      color: #111111;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sign-pad-apply-all.visible {
+      display: flex;
+    }
+
+    .sign-pad-apply-all input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #111111;
+      cursor: pointer;
+    }
+
+    .sign-pad-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line-dark);
+      background: #FFFFFF;
+    }
+
+    .sign-pad-footer-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sign-pad-footer .icon-btn {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+    }
+
+    #toast-container {
+      position: fixed;
+      top: calc(20px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 460px;
+    }
+
+    .toast-item {
+      padding: 12px 24px;
+      border: 1px solid #111111;
+      background: #FFFFFF;
+      color: #111111;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      text-align: center;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(-14px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast-item.is-error {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .toast-item.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes signSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .is-spinning {
+      animation: signSpin 0.9s linear infinite;
+    }
+
+    @media (max-width: 640px) {
+      .sign-topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .sign-topbar-meta {
+        justify-content: space-between;
+        width: 100%;
+      }
+      .a4-viewport-container {
+        padding: 14px 8px 40px 8px;
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sign-topbar">
+    <div class="sign-topbar-brand">
+      <div id="sign-site-title" class="sign-topbar-title">暮川設計電子簽署</div>
+      <div id="sign-doc-summary" class="sign-topbar-sub">讀取文件資訊中</div>
+    </div>
+    <div class="sign-topbar-meta">
+      <span id="sign-progress-text" class="sign-progress-badge">已簽 0 / 共 0 格</span>
+      <button type="button" class="icon-btn" id="btn-sign-refresh" onclick="SignPage.reload()" title="重新載入最新簽署狀態" aria-label="重新載入最新簽署狀態">
+        <i data-lucide="refresh-cw"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="sign-hint-bar">點擊虛線簽名框即可開啟全螢幕簽名板，完成後將自動帶入日期。</div>
+
+  <main id="sign-main-container">
+    <div id="sign-loading-card" class="sign-state-card">
+      <div class="sign-state-title">載入中</div>
+      <div class="sign-state-desc">正在取得本次簽署文件，請稍候。</div>
+    </div>
+
+    <div id="sign-error-card" class="sign-state-card" style="display:none;">
+      <div class="sign-state-title">無法開啟</div>
+      <div id="sign-error-text" class="sign-state-desc">簽署連結無效或已不存在</div>
+    </div>
+
+    <div id="sign-doc-viewport" class="a4-viewport-container" style="display:none;"></div>
+  </main>
+
+  <div id="sign-pad-overlay" class="sign-pad-overlay" role="dialog" aria-modal="true" aria-label="電子簽名板">
+    <div class="sign-pad-header">
+      <div class="sign-pad-title-group">
+        <div id="sign-pad-role-label" class="sign-pad-role">甲方</div>
+        <div class="sign-pad-hint">請於框內親筆簽名，確認後自動壓印日期。</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="SignaturePadModal.close()" title="關閉簽名板" aria-label="關閉簽名板">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="sign-pad-stage">
+      <div class="sign-pad-canvas-wrap" id="sign-pad-canvas-wrap">
+        <canvas id="sign-pad-canvas" class="sign-pad-canvas"></canvas>
+        <div class="sign-pad-baseline"></div>
+      </div>
+    </div>
+
+    <label id="sign-pad-apply-all-row" class="sign-pad-apply-all">
+      <input type="checkbox" id="sign-pad-apply-all-chk" checked>
+      <span id="sign-pad-apply-all-text">同步套用至本文件所有甲方簽名欄</span>
+    </label>
+
+    <div class="sign-pad-footer">
+      <div class="sign-pad-footer-group">
+        <button type="button" id="btn-pad-undo" class="icon-btn" onclick="SignaturePadModal.undo()" title="復原一筆" aria-label="復原一筆">
+          <i data-lucide="undo-2"></i>
+        </button>
+        <button type="button" id="btn-pad-clear" class="icon-btn" onclick="SignaturePadModal.clear()" title="清除重寫" aria-label="清除重寫">
+          <i data-lucide="eraser"></i>
+        </button>
+      </div>
+      <div class="sign-pad-footer-group">
+        <button type="button" id="btn-pad-cancel" class="icon-btn" onclick="SignaturePadModal.close()" title="取消" aria-label="取消">
+          <i data-lucide="x"></i>
+        </button>
+        <button type="button" id="btn-pad-confirm" class="icon-btn primary" onclick="SignaturePadModal.confirm()" title="確認送出" aria-label="確認送出">
+          <i data-lucide="check"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script>
+    const GAS_WEB_URL = 'https://script.google.com/macros/s/AKfycbwbbzVfUZS3SRciTej0T1YLygrDoLXF2TXia6JpxbNCQqcaPqQtd4gLsUQK-i2ivP27/exec';
+
+    const ICON_FALLBACKS = {
+      'x': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+      'check': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      'undo-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>',
+      'eraser': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>',
+      'refresh-cw': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+      'loader': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+      'trash-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>'
+    };
+
+    const RedrawIcons = () => {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try {
+          window.lucide.createIcons({ strokeWidth: 1.4 });
+          return;
+        } catch (e) {}
+      }
+      document.querySelectorAll('i[data-lucide]').forEach(el => {
+        const name = el.getAttribute('data-lucide');
+        if (ICON_FALLBACKS[name]) {
+          el.outerHTML = ICON_FALLBACKS[name];
+        }
+      });
+    };
+
+    const Toast = {
+      show(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const item = document.createElement('div');
+        item.className = 'toast-item' + (type === 'error' ? ' is-error' : '');
+        item.textContent = String(msg || '');
+        container.appendChild(item);
+        requestAnimationFrame(() => item.classList.add('show'));
+        setTimeout(() => {
+          item.classList.remove('show');
+          setTimeout(() => item.remove(), 260);
+        }, 3200);
+      }
+    };
+
+    const ApiClient = {
+      async request(action, data) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
+        try {
+          const resp = await fetch(GAS_WEB_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: action, data: data || {} }),
+            signal: controller.signal
+          });
+          const res = await resp.json();
+          if (res && res.status === 'error') {
+            throw new Error(res.message || '伺服器回應異常');
+          }
+          return res && res.data !== undefined ? res.data : res;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('連線逾時，請確認網路後再試');
+          }
+          throw err;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+    };
+
+    const FallbackLogoUri = (() => {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 180">' +
+        '<rect x="4" y="4" width="112" height="172" rx="56" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.75"/>' +
+        '<rect x="10" y="10" width="100" height="160" rx="50" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>' +
+        '<circle cx="60" cy="31" r="5.2" fill="#FFFFFF"/>' +
+        '<path d="M64 42 C46 49, 44 65, 62 74 C79 83, 76 101, 47 109 C66 103, 69 87, 54 78 C38 69, 41 50, 64 42 Z" fill="#FFFFFF"/>' +
+        '<path d="M67 80 C77 88, 75 103, 56 111 C71 106, 82 92, 67 80 Z" fill="#FFFFFF" fill-opacity="0.85"/>' +
+        '<text x="60" y="131" text-anchor="middle" fill="#FFFFFF" font-family="Noto Serif TC, serif" font-size="15.5" font-weight="600" letter-spacing="2.5">暮川設計</text>' +
+        '<line x1="28" y1="140" x2="92" y2="140" stroke="#FFFFFF" stroke-width="0.9" stroke-opacity="0.75"/>' +
+        '<text x="60" y="151" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="7" font-weight="500" letter-spacing="1.6">EVENSTREAM</text>' +
+        '<text x="60" y="161" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="6.5" font-weight="400" letter-spacing="2">DESIGN</text>' +
+        '</svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    })();
+
+    const A4Scaler = {
+      fitContainer(container) {
+        if (!container) return;
+        const sheets = container.querySelectorAll('.a4-sheet');
+        if (sheets.length === 0) return;
+        const vw = Math.min(window.innerWidth || 9999, document.documentElement.clientWidth || 9999);
+        const cs = window.getComputedStyle(container);
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const rectW = container.getBoundingClientRect().width || container.clientWidth;
+        const rawW = rectW > 0 ? (rectW - padX) : (vw - 24);
+        const availW = Math.max(220, rawW);
+        const scale = Math.min(1, Math.max(0.24, availW / 794));
+
+        sheets.forEach(sheet => {
+          let frame = sheet.parentElement;
+          if (!frame || !frame.classList.contains('a4-sheet-frame')) {
+            frame = document.createElement('div');
+            frame.className = 'a4-sheet-frame';
+            sheet.parentNode.insertBefore(frame, sheet);
+            frame.appendChild(sheet);
+          }
+          sheet.style.marginBottom = '0';
+          sheet.style.transformOrigin = 'top left';
+          if (scale < 1) {
+            frame.style.width = Math.floor(794 * scale) + 'px';
+            frame.style.height = Math.floor(1123 * scale) + 'px';
+            sheet.style.transform = `scale(${scale})`;
+          } else {
+            frame.style.width = '794px';
+            frame.style.height = '1123px';
+            sheet.style.transform = 'none';
+          }
+        });
+      }
+    };
+
+    const SignaturePadModal = {
+      initialized: false,
+      isOpen: false,
+      isDrawing: false,
+      isSubmitting: false,
+      activePointerId: null,
+      activeTouchId: null,
+      strokes: [],
+      currentStroke: null,
+      canvas: null,
+      ctx: null,
+      canvasCssW: 360,
+      canvasCssH: 260,
+      savedBodyOverflow: '',
+      savedHtmlOverflow: '',
+      options: null,
+
+      init() {
+        if (this.initialized) return;
+        this.initialized = true;
+        this.canvas = document.getElementById('sign-pad-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+
+        if (window.PointerEvent) {
+          this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+          this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+          this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
+          this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+        } else {
+          this.canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
+          this.canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
+          this.canvas.addEventListener('touchend', (e) => this.onTouchEnd(e), { passive: false });
+          this.canvas.addEventListener('touchcancel', (e) => this.onTouchEnd(e), { passive: false });
+        }
+
+        const onViewportResize = () => {
+          if (!this.isOpen) return;
+          requestAnimationFrame(() => this.resizeCanvas());
+        };
+        window.addEventListener('resize', onViewportResize);
+        window.addEventListener('orientationchange', () => setTimeout(onViewportResize, 120));
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', onViewportResize);
+        }
+      },
+
+      open(opts) {
+        this.init();
+        this.options = opts || {};
+        this.strokes = [];
+        this.currentStroke = null;
+        this.isDrawing = false;
+        this.isSubmitting = false;
+        this.activePointerId = null;
+        this.activeTouchId = null;
+
+        const roleLabel = this.options.role === 'partyB' ? '乙方' : '甲方';
+        const roleEl = document.getElementById('sign-pad-role-label');
+        if (roleEl) roleEl.textContent = roleLabel;
+
+        const sameRoleCount = Array.isArray(this.options.sameRoleKeys) ? this.options.sameRoleKeys.length : 1;
+        const applyRow = document.getElementById('sign-pad-apply-all-row');
+        const applyChk = document.getElementById('sign-pad-apply-all-chk');
+        const applyTxt = document.getElementById('sign-pad-apply-all-text');
+        if (applyRow && applyChk && applyTxt) {
+          if (sameRoleCount > 1) {
+            applyRow.classList.add('visible');
+            applyChk.checked = true;
+            applyTxt.textContent = `同步套用至本文件所有${roleLabel}簽名欄`;
+          } else {
+            applyRow.classList.remove('visible');
+            applyChk.checked = false;
+          }
+        }
+
+        this.savedBodyOverflow = document.body.style.overflow;
+        this.savedHtmlOverflow = document.documentElement.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+
+        const overlay = document.getElementById('sign-pad-overlay');
+        if (overlay) overlay.classList.add('active');
+        this.isOpen = true;
+        this.setBusy(false);
+        RedrawIcons();
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => this.resizeCanvas());
+        });
+      },
+
+      close() {
+        if (this.isSubmitting) return;
+        const overlay = document.getElementById('sign-pad-overlay');
+        if (overlay) overlay.classList.remove('active');
+        document.body.style.overflow = this.savedBodyOverflow || '';
+        document.documentElement.style.overflow = this.savedHtmlOverflow || '';
+        this.isOpen = false;
+        this.activePointerId = null;
+        this.activeTouchId = null;
+      },
+
+      setBusy(busy) {
+        this.isSubmitting = Boolean(busy);
+        const btnConfirm = document.getElementById('btn-pad-confirm');
+        const btnUndo = document.getElementById('btn-pad-undo');
+        const btnClear = document.getElementById('btn-pad-clear');
+        const btnCancel = document.getElementById('btn-pad-cancel');
+        if (btnUndo) btnUndo.disabled = busy;
+        if (btnClear) btnClear.disabled = busy;
+        if (btnCancel) btnCancel.disabled = busy;
+        if (btnConfirm) {
+          btnConfirm.disabled = busy;
+          btnConfirm.innerHTML = busy
+            ? '<i data-lucide="loader" class="is-spinning"></i>'
+            : '<i data-lucide="check"></i>';
+          RedrawIcons();
+        }
+      },
+
+      resizeCanvas() {
+        if (!this.canvas || !this.ctx || !this.isOpen) return;
+        const wrap = document.getElementById('sign-pad-canvas-wrap');
+        const rect = (wrap || this.canvas).getBoundingClientRect();
+        const cssW = Math.max(120, Math.floor(rect.width));
+        const cssH = Math.max(120, Math.floor(rect.height));
+        const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+
+        this.canvasCssW = cssW;
+        this.canvasCssH = cssH;
+        this.canvas.width = Math.round(cssW * dpr);
+        this.canvas.height = Math.round(cssH * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.redraw();
+      },
+
+      getNormalizedPoint(clientX, clientY) {
+        const rect = this.canvas.getBoundingClientRect();
+        const nx = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
+        const ny = Math.min(1, Math.max(0, (clientY - rect.top) / Math.max(1, rect.height)));
+        return { x: nx, y: ny };
+      },
+
+      onPointerDown(e) {
+        if (this.isSubmitting || this.activePointerId !== null) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        this.activePointerId = e.pointerId;
+        this.isDrawing = true;
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        this.currentStroke = [this.getNormalizedPoint(e.clientX, e.clientY)];
+        this.strokes.push(this.currentStroke);
+        this.redraw();
+      },
+
+      onPointerMove(e) {
+        if (!this.isDrawing || e.pointerId !== this.activePointerId || !this.currentStroke) return;
+        e.preventDefault();
+        const pt = this.getNormalizedPoint(e.clientX, e.clientY);
+        const last = this.currentStroke[this.currentStroke.length - 1];
+        if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) > 0.0015) {
+          this.currentStroke.push(pt);
+          this.redraw();
+        }
+      },
+
+      onPointerUp(e) {
+        if (e.pointerId !== this.activePointerId) return;
+        e.preventDefault();
+        try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        this.activePointerId = null;
+        this.isDrawing = false;
+        this.currentStroke = null;
+      },
+
+      onTouchStart(e) {
+        if (this.isSubmitting || this.activeTouchId !== null || !e.changedTouches.length) return;
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        this.activeTouchId = t.identifier;
+        this.isDrawing = true;
+        this.currentStroke = [this.getNormalizedPoint(t.clientX, t.clientY)];
+        this.strokes.push(this.currentStroke);
+        this.redraw();
+      },
+
+      onTouchMove(e) {
+        if (!this.isDrawing || this.activeTouchId === null || !this.currentStroke) return;
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === this.activeTouchId) {
+            const pt = this.getNormalizedPoint(t.clientX, t.clientY);
+            const last = this.currentStroke[this.currentStroke.length - 1];
+            if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) > 0.0015) {
+              this.currentStroke.push(pt);
+              this.redraw();
+            }
+            break;
+          }
+        }
+      },
+
+      onTouchEnd(e) {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === this.activeTouchId) {
+            e.preventDefault();
+            this.activeTouchId = null;
+            this.isDrawing = false;
+            this.currentStroke = null;
+            break;
+          }
+        }
+      },
+
+      drawStrokeList(ctx, strokes, offsetX, offsetY, drawW, drawH, strokeWidth) {
+        ctx.strokeStyle = '#111111';
+        ctx.fillStyle = '#111111';
+        ctx.lineWidth = strokeWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        strokes.forEach(rawPts => {
+          if (!rawPts || rawPts.length === 0) return;
+          const pts = rawPts.map(p => ({ x: offsetX + p.x * drawW, y: offsetY + p.y * drawH }));
+          if (pts.length === 1) {
+            ctx.beginPath();
+            ctx.arc(pts[0].x, pts[0].y, Math.max(1.2, strokeWidth / 2), 0, Math.PI * 2);
+            ctx.fill();
+            return;
+          }
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          if (pts.length === 2) {
+            ctx.lineTo(pts[1].x, pts[1].y);
+          } else {
+            for (let i = 1; i < pts.length - 1; i++) {
+              const midX = (pts[i].x + pts[i + 1].x) / 2;
+              const midY = (pts[i].y + pts[i + 1].y) / 2;
+              ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+            }
+            const last = pts[pts.length - 1];
+            ctx.lineTo(last.x, last.y);
+          }
+          ctx.stroke();
+        });
+      },
+
+      redraw() {
+        if (!this.ctx) return;
+        const w = this.canvasCssW;
+        const h = this.canvasCssH;
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.fillRect(0, 0, w, h);
+        const lineW = Math.max(2, Math.min(4.5, Math.min(w, h) * 0.0085));
+        this.drawStrokeList(this.ctx, this.strokes, 0, 0, w, h, lineW);
+      },
+
+      undo() {
+        if (this.isSubmitting || this.strokes.length === 0) return;
+        this.strokes.pop();
+        this.redraw();
+      },
+
+      clear() {
+        if (this.isSubmitting) return;
+        this.strokes = [];
+        this.currentStroke = null;
+        this.redraw();
+      },
+
+      exportPngDataUrl() {
+        const W = 900;
+        const H = 360;
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+        const offCtx = off.getContext('2d');
+        offCtx.fillStyle = '#FFFFFF';
+        offCtx.fillRect(0, 0, W, H);
+
+        const padX = 32;
+        const padTop = 18;
+        const dateReserveH = 56;
+        const maxDrawW = W - padX * 2;
+        const maxDrawH = H - dateReserveH - padTop;
+        const srcW = Math.max(1, this.canvasCssW);
+        const srcH = Math.max(1, this.canvasCssH);
+        const fitScale = Math.min(maxDrawW / srcW, maxDrawH / srcH);
+        const drawW = srcW * fitScale;
+        const drawH = srcH * fitScale;
+        const offsetX = padX + (maxDrawW - drawW) / 2;
+        const offsetY = padTop + (maxDrawH - drawH) / 2;
+
+        const exportLineW = Math.max(4.5, Math.min(8, Math.min(drawW, drawH) * 0.018));
+        this.drawStrokeList(offCtx, this.strokes, offsetX, offsetY, drawW, drawH, exportLineW);
+
+        const twDate = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Taipei',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date()).replace(/-/g, '/');
+
+        offCtx.fillStyle = '#444444';
+        offCtx.font = '24px "Noto Sans TC", sans-serif';
+        offCtx.textAlign = 'right';
+        offCtx.textBaseline = 'bottom';
+        offCtx.fillText(twDate, W - 28, H - 20);
+
+        return off.toDataURL('image/png');
+      },
+
+      async confirm() {
+        if (this.isSubmitting) return;
+        if (this.strokes.length === 0) {
+          Toast.show('請先完成簽名再按確認', 'error');
+          return;
+        }
+        const applyChk = document.getElementById('sign-pad-apply-all-chk');
+        const applyAll = Boolean(applyChk && applyChk.checked && Array.isArray(this.options.sameRoleKeys) && this.options.sameRoleKeys.length > 1);
+        const pngDataUrl = this.exportPngDataUrl();
+
+        this.setBusy(true);
+        try {
+          if (typeof this.options.onConfirm === 'function') {
+            await this.options.onConfirm({ pngBase64: pngDataUrl, applyAll: applyAll });
+          }
+          this.setBusy(false);
+          this.close();
+        } catch (err) {
+          this.setBusy(false);
+          Toast.show((err && err.message) ? err.message : '簽名上傳失敗，請重試', 'error');
+        }
+      }
+    };
+
+    const SignPage = {
+      token: '',
+      bundle: null,
+      signSlots: {},
+      expectedSlots: [],
+      docTypeNames: {
+        quote: '估價單',
+        design: '設計合約',
+        constr: '工程承攬',
+        affidavit: '切結與聲明書'
+      },
+
+      init() {
+        const params = new URLSearchParams(window.location.search);
+        this.token = String(params.get('t') || '').trim();
+        window.addEventListener('resize', () => {
+          A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
+        });
+        window.addEventListener('orientationchange', () => {
+          setTimeout(() => A4Scaler.fitContainer(document.getElementById('sign-doc-viewport')), 120);
+        });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', () => {
+            A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
+          });
+        }
+
+        const viewport = document.getElementById('sign-doc-viewport');
+        if (viewport) {
+          viewport.addEventListener('click', (e) => {
+            const clearBtn = e.target.closest('.a4-sign-clear-btn');
+            if (clearBtn) {
+              e.stopPropagation();
+              const slotEl = clearBtn.closest('.a4-sign-slot');
+              if (slotEl) this.handleClearConfirm(clearBtn, slotEl.getAttribute('data-slot-key'));
+              return;
+            }
+            const slotEl = e.target.closest('.a4-sign-slot');
+            if (slotEl) {
+              this.openSlot(slotEl);
+            }
+          });
+        }
+
+        if (!this.token) {
+          this.showError('簽署連結無效或已不存在');
+          return;
+        }
+        this.loadBundle();
+      },
+
+      showError(msg) {
+        const loadCard = document.getElementById('sign-loading-card');
+        const errCard = document.getElementById('sign-error-card');
+        const errTxt = document.getElementById('sign-error-text');
+        const vp = document.getElementById('sign-doc-viewport');
+        if (loadCard) loadCard.style.display = 'none';
+        if (vp) vp.style.display = 'none';
+        if (errTxt) errTxt.textContent = msg || '簽署連結無效或已不存在';
+        if (errCard) errCard.style.display = 'flex';
+        const sub = document.getElementById('sign-doc-summary');
+        if (sub) sub.textContent = '連結失效';
+        RedrawIcons();
+      },
+
+      async loadBundle() {
+        const loadCard = document.getElementById('sign-loading-card');
+        const errCard = document.getElementById('sign-error-card');
+        const vp = document.getElementById('sign-doc-viewport');
+        if (errCard) errCard.style.display = 'none';
+        if (vp) vp.style.display = 'none';
+        if (loadCard) loadCard.style.display = 'flex';
+
+        try {
+          const res = await ApiClient.request('getSignBundle', { token: this.token });
+          if (!res || !res.snapshotHtml) {
+            throw new Error('簽署連結無效或已不存在');
+          }
+          this.bundle = res;
+          this.signSlots = res.signSlots && typeof res.signSlots === 'object' ? res.signSlots : {};
+          this.expectedSlots = Array.isArray(res.expectedSlots) ? res.expectedSlots : [];
+
+          const titleEl = document.getElementById('sign-site-title');
+          if (titleEl) titleEl.textContent = res.siteName || '暮川設計電子簽署';
+          const subEl = document.getElementById('sign-doc-summary');
+          if (subEl) {
+            const labels = (res.docTypes || []).map(dt => this.docTypeNames[dt] || dt);
+            subEl.textContent = labels.length > 0 ? labels.join('、') : '確認文件';
+          }
+
+          if (vp) {
+            vp.innerHTML = this.stripScripts(res.snapshotHtml);
+            vp.querySelectorAll('img.js-brand-logo').forEach(img => {
+              img.onerror = function() {
+                const step = Number(this.dataset.fallbackStep || '0');
+                if (step === 0) {
+                  this.dataset.fallbackStep = '1';
+                  this.src = 'https://drive.google.com/thumbnail?id=1oQ6yFAMzJCBoGG_KFpbkbLVcIe61ASv9&sz=w1000';
+                } else if (step === 1) {
+                  this.dataset.fallbackStep = '2';
+                  this.src = FallbackLogoUri;
+                }
+              };
+            });
+            vp.style.display = 'flex';
+          }
+          if (loadCard) loadCard.style.display = 'none';
+
+          this.hydrateSlots();
+          A4Scaler.fitContainer(vp);
+          RedrawIcons();
+        } catch (err) {
+          this.showError((err && err.message) ? err.message : '簽署連結無效或已不存在');
+        }
+      },
+
+      reload() {
+        if (!this.token) return;
+        this.loadBundle();
+      },
+
+      stripScripts(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = String(html || '');
+        tmp.querySelectorAll('script').forEach(el => el.remove());
+        tmp.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+        tmp.querySelectorAll('[onclick]').forEach(el => el.removeAttribute('onclick'));
+        return tmp.innerHTML;
+      },
+
+      hydrateSlots() {
+        const vp = document.getElementById('sign-doc-viewport');
+        if (!vp) return;
+        const slotEls = Array.from(vp.querySelectorAll('.a4-sign-slot'));
+        const seenKeys = {};
+        let signedCount = 0;
+
+        slotEls.forEach(el => {
+          const key = el.getAttribute('data-slot-key') || '';
+          const role = el.getAttribute('data-sign-role') === 'partyB' ? 'partyB' : 'partyA';
+          const info = key && this.signSlots[key] ? this.signSlots[key] : null;
+          if (key && !seenKeys[key]) {
+            seenKeys[key] = true;
+            if (info && info.url) signedCount++;
+          }
+
+          if (info && info.url) {
+            el.classList.add('is-signed');
+            el.title = '點擊可重新簽名';
+            el.innerHTML = `<img src="${info.url}" alt="簽名"><button type="button" class="a4-sign-clear-btn" title="清除此簽名" aria-label="清除此簽名"><i data-lucide="x"></i></button>`;
+          } else {
+            el.classList.remove('is-signed');
+            el.title = '點擊開啟全螢幕簽名板';
+            el.innerHTML = `<span>${role === 'partyB' ? '乙方簽名' : '甲方簽名'}</span>`;
+          }
+        });
+
+        const totalKeys = Object.keys(seenKeys).length || this.expectedSlots.length;
+        const progEl = document.getElementById('sign-progress-text');
+        if (progEl) {
+          progEl.textContent = `已簽 ${signedCount} / 共 ${totalKeys} 格`;
+        }
+        RedrawIcons();
+      },
+
+      openSlot(slotEl) {
+        const slotKey = slotEl.getAttribute('data-slot-key') || '';
+        const role = slotEl.getAttribute('data-sign-role') === 'partyB' ? 'partyB' : 'partyA';
+        const docType = slotEl.getAttribute('data-doc-type') || 'quote';
+        if (!slotKey) return;
+
+        const vp = document.getElementById('sign-doc-viewport');
+        const allSameRoleEls = vp ? Array.from(vp.querySelectorAll(`.a4-sign-slot[data-sign-role="${role}"]`)) : [];
+        const sameRoleKeys = [];
+        const slotLabels = {};
+        allSameRoleEls.forEach(el => {
+          const k = el.getAttribute('data-slot-key') || '';
+          const lb = el.getAttribute('data-slot-label') || k;
+          if (k && sameRoleKeys.indexOf(k) === -1) {
+            sameRoleKeys.push(k);
+          }
+          if (k) slotLabels[k] = lb;
+        });
+
+        SignaturePadModal.open({
+          role: role,
+          sameRoleKeys: sameRoleKeys,
+          onConfirm: async ({ pngBase64, applyAll }) => {
+            const targetSlotKeys = applyAll && sameRoleKeys.length > 1 ? sameRoleKeys : [slotKey];
+            const res = await ApiClient.request('saveSignatureImage', {
+              token: this.token,
+              docType: docType,
+              targetSlotKeys: targetSlotKeys,
+              slotLabels: slotLabels,
+              role: role,
+              pngBase64: pngBase64,
+              ua: navigator.userAgent || ''
+            });
+            if (res && res.signSlots) {
+              this.signSlots = res.signSlots;
+              this.hydrateSlots();
+              Toast.show('簽名已儲存並自動帶入日期');
+            }
+          }
+        });
+      },
+
+      handleClearConfirm(btn, slotKey) {
+        if (!slotKey) return;
+        if (btn.dataset.confirming === 'true') {
+          btn.dataset.confirming = 'false';
+          btn.classList.remove('is-confirming');
+          this.clearSlot(btn, slotKey);
+          return;
+        }
+        btn.dataset.confirming = 'true';
+        btn.classList.add('is-confirming');
+        btn.title = '再次點擊確認清除';
+        btn.setAttribute('aria-label', '再次點擊確認清除');
+        btn.innerHTML = '<i data-lucide="trash-2"></i>';
+        RedrawIcons();
+        setTimeout(() => {
+          if (btn.dataset.confirming === 'true') {
+            btn.dataset.confirming = 'false';
+            btn.classList.remove('is-confirming');
+            btn.title = '清除此簽名';
+            btn.setAttribute('aria-label', '清除此簽名');
+            btn.innerHTML = '<i data-lucide="x"></i>';
+            RedrawIcons();
+          }
+        }, 3000);
+      },
+
+      async clearSlot(btn, slotKey) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader" class="is-spinning"></i>';
+        RedrawIcons();
+        try {
+          const res = await ApiClient.request('clearSignatureSlot', {
+            token: this.token,
+            slotKey: slotKey,
+            ua: navigator.userAgent || ''
+          });
+          if (res && res.signSlots) {
+            this.signSlots = res.signSlots;
+            this.hydrateSlots();
+            Toast.show('簽名已清除，可重新簽署');
+          }
+        } catch (err) {
+          Toast.show((err && err.message) ? err.message : '清除失敗，請稍後再試', 'error');
+          this.hydrateSlots();
+        }
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      RedrawIcons();
+      SignPage.init();
+    });
+  </script>
+</body>
+</html>
