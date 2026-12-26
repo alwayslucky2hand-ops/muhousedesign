@@ -520,12 +520,12 @@
       position: absolute;
       top: 2px;
       right: 2px;
-      width: 26px;
-      height: 26px;
-      min-width: 26px;
-      min-height: 26px;
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      min-height: 30px;
       border: 1px solid #111111;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       color: #111111;
       display: inline-flex;
       align-items: center;
@@ -536,8 +536,8 @@
     }
 
     .a4-sign-clear-btn svg {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
     }
 
     .a4-sign-clear-btn.is-confirming {
@@ -771,7 +771,7 @@
     </div>
     <div class="sign-topbar-meta">
       <span id="sign-progress-text" class="sign-progress-badge">已簽 0 / 共 0 格</span>
-      <button type="button" class="icon-btn" id="btn-sign-refresh" onclick="SignPage.reload()" title="重新載入最新簽署狀態" aria-label="重新載入最新簽署狀態">
+      <button type="button" class="icon-btn" id="btn-sign-refresh" onclick="SignPage.reload()" title="重新載入最新內容與簽署狀態" aria-label="重新載入最新內容與簽署狀態">
         <i data-lucide="refresh-cw"></i>
       </button>
     </div>
@@ -782,7 +782,7 @@
   <main id="sign-main-container">
     <div id="sign-loading-card" class="sign-state-card">
       <div class="sign-state-title">載入中</div>
-      <div class="sign-state-desc">正在取得本次簽署文件，請稍候。</div>
+      <div class="sign-state-desc">正在取得最新簽署文件，請稍候。</div>
     </div>
 
     <div id="sign-error-card" class="sign-state-card" style="display:none;">
@@ -860,10 +860,43 @@
       }
       document.querySelectorAll('i[data-lucide]').forEach(el => {
         const name = el.getAttribute('data-lucide');
+        const cls = el.getAttribute('class') || '';
         if (ICON_FALLBACKS[name]) {
-          el.outerHTML = ICON_FALLBACKS[name];
+          const svg = cls
+            ? ICON_FALLBACKS[name].replace('<svg ', `<svg class="${cls}" `)
+            : ICON_FALLBACKS[name];
+          el.outerHTML = svg;
         }
       });
+    };
+
+    const escapeHtml = (str) => String(str || '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+
+    const getTaiwanDateString = () => {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Taipei',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        if (map.year && map.month && map.day) {
+          return `${map.year}/${map.month}/${map.day}`;
+        }
+      } catch (e) {}
+      const d = new Date(Date.now() + (8 * 60 + new Date().getTimezoneOffset()) * 60000);
+      return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    const extractDriveFileId = (url) => {
+      const m = String(url || '').match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url || '').match(/id=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : '';
     };
 
     const Toast = {
@@ -890,6 +923,7 @@
           const resp = await fetch(GAS_WEB_URL, {
             method: 'POST',
             redirect: 'follow',
+            cache: 'no-store',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: action, data: data || {} }),
             signal: controller.signal
@@ -990,6 +1024,7 @@
           this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
           this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
           this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+          this.canvas.addEventListener('lostpointercapture', (e) => this.onPointerUp(e));
         } else {
           this.canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
           this.canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
@@ -1002,10 +1037,18 @@
           requestAnimationFrame(() => this.resizeCanvas());
         };
         window.addEventListener('resize', onViewportResize);
-        window.addEventListener('orientationchange', () => setTimeout(onViewportResize, 120));
+        window.addEventListener('orientationchange', () => {
+          setTimeout(onViewportResize, 120);
+          setTimeout(onViewportResize, 320);
+        });
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', onViewportResize);
         }
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && this.isOpen && !this.isSubmitting) {
+            this.close();
+          }
+        });
       },
 
       open(opts) {
@@ -1130,7 +1173,7 @@
 
       onPointerUp(e) {
         if (e.pointerId !== this.activePointerId) return;
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
         try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
         this.activePointerId = null;
         this.isDrawing = false;
@@ -1168,7 +1211,7 @@
       onTouchEnd(e) {
         for (let i = 0; i < e.changedTouches.length; i++) {
           if (e.changedTouches[i].identifier === this.activeTouchId) {
-            e.preventDefault();
+            if (e.cancelable) e.preventDefault();
             this.activeTouchId = null;
             this.isDrawing = false;
             this.currentStroke = null;
@@ -1243,7 +1286,7 @@
         offCtx.fillStyle = '#FFFFFF';
         offCtx.fillRect(0, 0, W, H);
 
-        // 保留等比例裁切筆跡外接框，避免寬螢幕簽名時周圍留白過多導致簽名過小
+        // 依筆跡實際外接框等比例置中裁切，維持原始比例並放大約 1.5 倍顯示
         const srcW = Math.max(1, this.canvasCssW);
         const srcH = Math.max(1, this.canvasCssH);
         let minX = srcW;
@@ -1298,18 +1341,13 @@
           }))
         );
 
-        const exportLineW = Math.max(5, Math.min(9, Math.min(drawW, drawH) * 0.022));
+        const exportLineW = Math.max(5.5, Math.min(10, Math.min(drawW, drawH) * 0.024));
         this.drawStrokeList(offCtx, fittedStrokes, offsetX, offsetY, drawW, drawH, exportLineW);
 
-        const twDate = new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Taipei',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit'
-        }).format(new Date()).replace(/-/g, '/');
-
+        // 右下角壓印台灣日期（38px，渲染於 300x116px 簽名框約 11.8px，達舊版約 2.5 倍）
+        const twDate = getTaiwanDateString();
         offCtx.fillStyle = '#333333';
-        offCtx.font = '38px "Noto Sans TC", sans-serif';
+        offCtx.font = '38px "Inter", "Noto Sans TC", sans-serif';
         offCtx.textAlign = 'right';
         offCtx.textBaseline = 'bottom';
         offCtx.fillText(twDate, W - 22, H - 10);
@@ -1346,6 +1384,8 @@
       bundle: null,
       signSlots: {},
       expectedSlots: [],
+      isLoading: false,
+      lastLoadedAt: 0,
       docTypeNames: {
         quote: '估價單',
         design: '設計合約',
@@ -1361,12 +1401,30 @@
         });
         window.addEventListener('orientationchange', () => {
           setTimeout(() => A4Scaler.fitContainer(document.getElementById('sign-doc-viewport')), 120);
+          setTimeout(() => A4Scaler.fitContainer(document.getElementById('sign-doc-viewport')), 320);
         });
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', () => {
             A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
           });
         }
+        // 避免瀏覽器返回快取顯示舊文件或舊簽名狀態
+        window.addEventListener('pageshow', (e) => {
+          if (e.persisted && this.token && !SignaturePadModal.isOpen) {
+            this.loadBundle();
+          }
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (
+            document.visibilityState === 'visible' &&
+            this.token &&
+            !this.isLoading &&
+            !SignaturePadModal.isOpen &&
+            (Date.now() - this.lastLoadedAt > 15000)
+          ) {
+            this.loadBundle();
+          }
+        });
 
         const viewport = document.getElementById('sign-doc-viewport');
         if (viewport) {
@@ -1392,6 +1450,16 @@
         this.loadBundle();
       },
 
+      setRefreshBusy(busy) {
+        const btn = document.getElementById('btn-sign-refresh');
+        if (!btn) return;
+        btn.disabled = Boolean(busy);
+        btn.innerHTML = busy
+          ? '<i data-lucide="loader" class="is-spinning"></i>'
+          : '<i data-lucide="refresh-cw"></i>';
+        RedrawIcons();
+      },
+
       showError(msg) {
         const loadCard = document.getElementById('sign-loading-card');
         const errCard = document.getElementById('sign-error-card');
@@ -1407,6 +1475,10 @@
       },
 
       async loadBundle() {
+        if (this.isLoading) return;
+        this.isLoading = true;
+        this.setRefreshBusy(true);
+
         const loadCard = document.getElementById('sign-loading-card');
         const errCard = document.getElementById('sign-error-card');
         const vp = document.getElementById('sign-doc-viewport');
@@ -1415,13 +1487,14 @@
         if (loadCard) loadCard.style.display = 'flex';
 
         try {
-          const res = await ApiClient.request('getSignBundle', { token: this.token });
+          const res = await ApiClient.request('getSignBundle', { token: this.token, _ts: Date.now() });
           if (!res || !res.snapshotHtml) {
             throw new Error('簽署連結無效或已不存在');
           }
           this.bundle = res;
           this.signSlots = res.signSlots && typeof res.signSlots === 'object' ? res.signSlots : {};
           this.expectedSlots = Array.isArray(res.expectedSlots) ? res.expectedSlots : [];
+          this.lastLoadedAt = Date.now();
 
           const titleEl = document.getElementById('sign-site-title');
           if (titleEl) titleEl.textContent = res.siteName || '暮川設計電子簽署';
@@ -1454,11 +1527,14 @@
           RedrawIcons();
         } catch (err) {
           this.showError((err && err.message) ? err.message : '簽署連結無效或已不存在');
+        } finally {
+          this.isLoading = false;
+          this.setRefreshBusy(false);
         }
       },
 
       reload() {
-        if (!this.token) return;
+        if (!this.token || this.isLoading) return;
         this.loadBundle();
       },
 
@@ -1466,9 +1542,28 @@
         const tmp = document.createElement('div');
         tmp.innerHTML = String(html || '');
         tmp.querySelectorAll('script').forEach(el => el.remove());
-        tmp.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
-        tmp.querySelectorAll('[onclick]').forEach(el => el.removeAttribute('onclick'));
+        tmp.querySelectorAll('*').forEach(el => {
+          el.removeAttribute('contenteditable');
+          Array.from(el.attributes).forEach(attr => {
+            if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+            if (attr.name === 'href' && /^\s*javascript:/i.test(attr.value || '')) {
+              el.setAttribute('href', '#');
+            }
+          });
+        });
         return tmp.innerHTML;
+      },
+
+      attachSignImgFallback(imgEl, fileId) {
+        if (!imgEl) return;
+        const fid = fileId || extractDriveFileId(imgEl.getAttribute('src') || '');
+        imgEl.onerror = function() {
+          const step = Number(this.dataset.fallbackStep || '0');
+          if (step === 0 && fid) {
+            this.dataset.fallbackStep = '1';
+            this.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(fid)}=w1000`;
+          }
+        };
       },
 
       hydrateSlots() {
@@ -1490,7 +1585,10 @@
           if (info && info.url) {
             el.classList.add('is-signed');
             el.title = '點擊可重新簽名';
-            el.innerHTML = `<img src="${info.url}" alt="簽名"><button type="button" class="a4-sign-clear-btn" title="清除此簽名" aria-label="清除此簽名"><i data-lucide="x"></i></button>`;
+            const safeUrl = escapeHtml(info.url);
+            el.innerHTML = `<img src="${safeUrl}" alt="簽名"><button type="button" class="a4-sign-clear-btn" title="清除此簽名" aria-label="清除此簽名"><i data-lucide="x"></i></button>`;
+            const imgEl = el.querySelector('img');
+            this.attachSignImgFallback(imgEl, info.fileId || '');
           } else {
             el.classList.remove('is-signed');
             el.title = '點擊開啟全螢幕簽名板';
@@ -1541,6 +1639,7 @@
             });
             if (res && res.signSlots) {
               this.signSlots = res.signSlots;
+              this.lastLoadedAt = Date.now();
               this.hydrateSlots();
               Toast.show('簽名已儲存並自動帶入日期');
             }
@@ -1586,6 +1685,7 @@
           });
           if (res && res.signSlots) {
             this.signSlots = res.signSlots;
+            this.lastLoadedAt = Date.now();
             this.hydrateSlots();
             Toast.show('簽名已清除，可重新簽署');
           }
