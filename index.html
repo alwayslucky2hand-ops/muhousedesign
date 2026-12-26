@@ -1887,6 +1887,371 @@
         padding: 12px 16px;
       }
     }
+
+     
+    .a4-sign-block {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .a4-sign-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 240px;
+      min-height: 68px;
+      max-height: 82px;
+      height: 74px;
+      margin: 6px 0;
+      padding: 4px;
+      border: 1px dashed #111111;
+      background: #FAFAFA;
+      color: #555555;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      box-sizing: border-box;
+    }
+    .a4-sign-slot.align-right {
+      margin-left: auto;
+    }
+    .a4-sign-slot:hover {
+      background: #F2F2F2;
+    }
+    .a4-sign-slot.is-signed {
+      border: 1px solid #111111;
+      background: #FFFFFF;
+      padding: 2px 4px;
+    }
+    .a4-sign-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+    .a4-sign-clear-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      min-height: 26px;
+      border: 1px solid #111111;
+      background: rgba(255, 255, 255, 0.94);
+      color: #111111;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      z-index: 3;
+    }
+    .a4-sign-clear-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+    .a4-sign-clear-btn.is-confirming {
+      border-color: #D9363E;
+      color: #D9363E;
+      background: #FFF1F0;
+    }
+
+    .sign-pad-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 10100;
+      background: #FFFFFF;
+      display: none;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .sign-pad-overlay.active {
+      display: flex;
+    }
+    .sign-pad-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line-dark);
+      background: #FFFFFF;
+    }
+    .sign-pad-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .sign-pad-role {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #111111;
+    }
+    .sign-pad-hint {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      overflow-wrap: break-word;
+    }
+    .sign-pad-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      padding: 12px 16px;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      background: #FAFAFA;
+      overflow: hidden;
+    }
+    .sign-pad-canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--line-dark);
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+    .sign-pad-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #FFFFFF;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overscroll-behavior: contain;
+    }
+    .sign-pad-baseline {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 22%;
+      height: 1px;
+      background: #E0E0E0;
+      pointer-events: none;
+    }
+    .sign-pad-apply-all {
+      flex: 0 0 auto;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--line-light);
+      background: #FFFFFF;
+      font-size: 0.9rem;
+      color: #111111;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sign-pad-apply-all.visible {
+      display: flex;
+    }
+    .sign-pad-apply-all input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #111111;
+      cursor: pointer;
+    }
+    .sign-pad-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line-dark);
+      background: #FFFFFF;
+    }
+    .sign-pad-footer-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sign-icon-sq {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line-dark);
+      background: #FFFFFF;
+      color: #111111;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .sign-icon-sq:hover {
+      background: #FAFAFA;
+    }
+    .sign-icon-sq:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .sign-icon-sq.primary {
+      background: #111111;
+      color: #FFFFFF;
+      border-color: #111111;
+    }
+    .sign-icon-sq.primary:hover {
+      background: #333333;
+    }
+    .sign-icon-sq svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .sign-check-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+    .sign-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--line-light);
+      background: #FFFFFF;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: #111111;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      min-height: 44px;
+    }
+    .sign-check-item:hover {
+      border-color: var(--line-dark);
+      background: #FAFAFA;
+    }
+    .sign-check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #111111;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .sign-link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+    .sign-link-card {
+      border: 1px solid var(--line-light);
+      background: #FAFAFA;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .sign-link-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sign-link-docs {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #111111;
+      word-break: break-word;
+    }
+    .sign-status-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border: 1px solid #111111;
+      background: #FFFFFF;
+      color: #111111;
+      white-space: nowrap;
+    }
+    .sign-link-time {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    .sign-link-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sign-manage-card {
+      border: 1px solid var(--line-light);
+      background: #FFFFFF;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .sign-manage-cat {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #111111;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line-light);
+    }
+    .sign-manage-roles {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sign-manage-slot-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sign-manage-slot-wrap .a4-sign-slot {
+      max-width: 100%;
+    }
+    @keyframes signSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .is-spinning {
+      animation: signSpin 0.9s linear infinite;
+    }
+    @media (min-width: 640px) {
+      .sign-manage-roles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
     
   </style>
 </head>
@@ -2153,6 +2518,8 @@
           <div class="unified-sheet-header">
             <h3>報價資訊總表</h3>
             <div class="unified-sheet-actions">
+              <button type="button" class="btn btn-icon-only" onclick="SignatureManager.openQuoteSignModal()" title="估價單簽名管理" aria-label="估價單簽名管理"><i data-lucide="pen-tool"></i></button>
+              <button type="button" class="btn btn-icon-only" onclick="SignatureManager.openLinkModal(['quote'])" title="產生簽署連結" aria-label="產生簽署連結"><i data-lucide="link"></i></button>
               <button type="button" class="btn btn-icon-only" onclick="QuoteManager.aiGenerateDraft(event)" title="智慧估價"><i data-lucide="sparkles"></i></button>
               <button type="button" class="btn btn-primary btn-icon-only" onclick="QuoteManager.addRowAndOpenModal()" title="新增報價項目"><i data-lucide="plus"></i></button>
               <button type="button" class="btn btn-icon-only" onclick="QuoteManager.saveAll(false)" title="儲存報價總表"><i data-lucide="save"></i></button>
@@ -2295,6 +2662,9 @@
               <button id="btn-profit-preview-all" class="btn btn-icon-only" style="border-color:var(--line-dark) !important;" onclick="ProfitManager.togglePreviewAll()" title="全部預覽（由上而下檢視所有頁面）">
                 <i data-lucide="layers"></i>
               </button>
+              <button id="btn-profit-sign-link" class="btn btn-icon-only" style="border-color:var(--line-dark) !important;" onclick="SignatureManager.openLinkModal(['quote'])" title="產生簽署連結" aria-label="產生簽署連結">
+                <i data-lucide="link"></i>
+              </button>
               <button id="btn-profit-reset-edit" class="btn btn-icon-only" onclick="UIConfirm.bind(this, '還原?', () =&gt; ProfitManager.resetEditedPreview())" title="還原為系統自動計算版面">
                 <i data-lucide="rotate-ccw"></i>
               </button>
@@ -2436,6 +2806,9 @@
                 <button id="btn-legal-preview-all" class="btn btn-icon-only" style="border-color:var(--line-dark) !important;" onclick="LegalManager.togglePreviewAll()" title="全部預覽（由上而下檢視所有合約頁面）">
                   <i data-lucide="layers"></i>
                 </button>
+                <button id="btn-legal-sign-link" class="btn btn-icon-only" style="border-color:var(--line-dark) !important;" onclick="SignatureManager.openLinkModal(['design', 'constr', 'affidavit'])" title="產生簽署連結" aria-label="產生簽署連結">
+                  <i data-lucide="link"></i>
+                </button>
                 <button id="btn-legal-reset-edit" class="btn btn-icon-only" onclick="UIConfirm.bind(this, '還原?', () =&gt; LegalManager.resetEditedDocs())" title="還原目前合約為系統預設範本">
                   <i data-lucide="rotate-ccw"></i>
                 </button>
@@ -2470,6 +2843,49 @@
 
     </section>
   </main>
+
+  <div id="sign-pad-overlay" class="sign-pad-overlay" role="dialog" aria-modal="true" aria-label="電子簽名板">
+    <div class="sign-pad-header">
+      <div class="sign-pad-title-group">
+        <div id="sign-pad-role-label" class="sign-pad-role">甲方</div>
+        <div class="sign-pad-hint">請於框內親筆簽名，確認後自動壓印日期。</div>
+      </div>
+      <button type="button" class="sign-icon-sq" onclick="SignaturePadModal.close()" title="關閉簽名板" aria-label="關閉簽名板">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="sign-pad-stage">
+      <div class="sign-pad-canvas-wrap" id="sign-pad-canvas-wrap">
+        <canvas id="sign-pad-canvas" class="sign-pad-canvas"></canvas>
+        <div class="sign-pad-baseline"></div>
+      </div>
+    </div>
+
+    <label id="sign-pad-apply-all-row" class="sign-pad-apply-all">
+      <input type="checkbox" id="sign-pad-apply-all-chk" checked>
+      <span id="sign-pad-apply-all-text">同步套用至本文件所有甲方簽名欄</span>
+    </label>
+
+    <div class="sign-pad-footer">
+      <div class="sign-pad-footer-group">
+        <button type="button" id="btn-pad-undo" class="sign-icon-sq" onclick="SignaturePadModal.undo()" title="復原一筆" aria-label="復原一筆">
+          <i data-lucide="undo-2"></i>
+        </button>
+        <button type="button" id="btn-pad-clear" class="sign-icon-sq" onclick="SignaturePadModal.clear()" title="清除重寫" aria-label="清除重寫">
+          <i data-lucide="eraser"></i>
+        </button>
+      </div>
+      <div class="sign-pad-footer-group">
+        <button type="button" id="btn-pad-cancel" class="sign-icon-sq" onclick="SignaturePadModal.close()" title="取消" aria-label="取消">
+          <i data-lucide="x"></i>
+        </button>
+        <button type="button" id="btn-pad-confirm" class="sign-icon-sq primary" onclick="SignaturePadModal.confirm()" title="確認送出" aria-label="確認送出">
+          <i data-lucide="check"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const GAS_WEB_URL = 'https://script.google.com/macros/s/AKfycbwbbzVfUZS3SRciTej0T1YLygrDoLXF2TXia6JpxbNCQqcaPqQtd4gLsUQK-i2ivP27/exec';
@@ -2638,7 +3054,9 @@
         interviewRecords: [], activeRecordIdx: 0, 
         quotationDraftItems: [], quotationTableItems: [], financialControls: { discountAmount: 0, managementFeeRate: 8 }, 
         calculatedSummary: { totalCost: 0, quoteTotal: 0, taxAmount: 0, grossProfit: 0, grossMarginRate: 0, finalPayable: 0 }, 
-        terminologyDb: [] 
+        terminologyDb: [],
+        signSlots: {},
+        signLinks: []
       },
       init() {}, get(k) { return this.state[k]; }, set(k, v) { this.state[k] = v; }
     };
@@ -2926,11 +3344,15 @@
             if (inTax && res.profit.includeTax !== undefined) inTax.checked = Boolean(res.profit.includeTax);
             ProfitManager.renderPreview();
           }
+          StateStore.state.signSlots = (res.signSlots && typeof res.signSlots === 'object') ? { ...res.signSlots } : {};
+          StateStore.state.signLinks = Array.isArray(res.signLinks) ? [...res.signLinks] : [];
+
           if (res.legalDraft) {
             LegalManager.applyLoadedDraft(res.legalDraft);
           } else {
             LegalManager.renderA4Preview(false);
           }
+          if (typeof SignatureManager !== 'undefined') SignatureManager.hydrateAllSlots();
 
           SaveStatus.setSaved('已與其他裝置即時同步');
         } finally {
@@ -3711,6 +4133,9 @@
           if (block.classList && block.classList.contains('a4-clause-title')) return;
           
           if (block.classList && block.classList.contains('a4-terms-box')) return;
+          
+          if (block.classList && (block.classList.contains('a4-sign-slot') || block.classList.contains('a4-sign-block'))) return;
+          if (block.querySelector && block.querySelector('.a4-sign-slot')) return;
 
           const hasBr = Boolean(block.querySelector('br'));
           const hasSubDiv = Array.from(block.children).some(ch => ch.tagName === 'DIV' || ch.tagName === 'P');
@@ -3743,7 +4168,7 @@
               node.remove();
             }
           } else if (node.nodeType === 1 && /^(DIV|P)$/.test(node.tagName)) {
-            if (!node.classList.contains('a4-clause-title') && !node.classList.contains('a4-terms-box') && (!node.style || (node.style.display !== 'grid' && node.style.display !== 'flex'))) {
+            if (!node.classList.contains('a4-clause-title') && !node.classList.contains('a4-terms-box') && !node.classList.contains('a4-sign-slot') && !node.classList.contains('a4-sign-block') && !(node.querySelector && node.querySelector('.a4-sign-slot')) && (!node.style || (node.style.display !== 'grid' && node.style.display !== 'flex'))) {
               node.classList.add('a4-flow-line');
             }
           }
@@ -3845,6 +4270,7 @@
           bodyEl.dataset.lastLineCount = String(bodyEl.children.length);
           bodyEl.setAttribute('contenteditable', 'true');
           bodyEl.classList.add('a4-editable-target');
+          bodyEl.querySelectorAll('.a4-sign-slot, .a4-sign-clear-btn').forEach(s => s.setAttribute('contenteditable', 'false'));
 
           if (isFirstMount) {
             bodyEl._bodyEventsAttached = true;
@@ -8581,7 +9007,13 @@
             indicator.textContent = `全部預覽（共 ${paginatedCount} 頁）`;
           }
         }
+        if (typeof SignatureManager !== 'undefined') {
+          SignatureManager.ensureContainerSlots(container, 'quote');
+        }
         A4EditableEngine.bind(container, 'profit', this.isPreviewAll);
+        if (typeof SignatureManager !== 'undefined') {
+          SignatureManager.hydrateContainerSlots(container);
+        }
         A4Scaler.fitContainer(container);
         RedrawIcons();
         container.scrollTop = 0;
@@ -8716,6 +9148,7 @@
         this.editedPagesHtml = '';
         this.editedTabHtmlMap = {};
         this.renderPreview();
+        if (typeof SignatureManager !== 'undefined') SignatureManager.hydrateAllSlots();
         this.savePreviewSnapshotToServer();
         Toast.show('已還原為系統自動計算估價單版面');
       },
@@ -9101,20 +9534,30 @@
             </tr>
           `;
 
+          const cleanCatSlot = (typeof SignatureManager !== 'undefined')
+            ? SignatureManager.cleanCategoryForSlot(cat)
+            : (String(cat || '綜合工程').trim().replace(/[\s\\/:*?"<>|#%&]+/g, '') || '綜合工程');
+          const partyASlotHtml = (typeof SignatureManager !== 'undefined')
+            ? SignatureManager.buildSlotHtml({ slotKey: `quote_${cleanCatSlot}_partyA`, role: 'partyA', docType: 'quote', label: `估價單-${cat}-甲方`, alignRight: false })
+            : ' ____________________';
+          const partyBSlotHtml = (typeof SignatureManager !== 'undefined')
+            ? SignatureManager.buildSlotHtml({ slotKey: `quote_${cleanCatSlot}_partyB`, role: 'partyB', docType: 'quote', label: `估價單-${cat}-乙方`, alignRight: true })
+            : '';
+
           const termsAndSignHtml = `
-            <div class="a4-terms-box" style="border:1px solid #111111; padding:12px 16px; margin-bottom:20px; background:#FAFAFA; font-size:0.82rem; line-height:1.75; color:#222222; page-break-inside:avoid; break-inside:avoid;">
+            <div class="a4-terms-box" style="border:1px solid #111111; padding:12px 16px; margin-bottom:16px; background:#FAFAFA; font-size:0.82rem; line-height:1.75; color:#222222; page-break-inside:avoid; break-inside:avoid;">
               ${termsList.map(t => `<div style="margin:0; padding:0;">${t}</div>`).join('')}
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:20px; padding-top:14px; border-top:1px solid #111111; font-size:0.85rem; line-height:1.7;">
-              <div style="flex:1;">
-                <b>(甲方)客戶簽名 :</b> ____________________<br><br>
-                日期：民國 年 月 日
+            <div class="a4-sign-block" style="display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-top:14px; padding-top:12px; border-top:1px solid #111111; font-size:0.85rem; line-height:1.65;">
+              <div style="flex:1; min-width:0;">
+                <b>(甲方)客戶簽名 :</b>
+                ${partyASlotHtml}
+                <div style="margin-top:4px;">日期：民國 年 月 日</div>
               </div>
-              <div style="flex:1; text-align:right;">
-                <b>(乙方)暮川設計有限公司 :</b><br>
-                彰化縣秀水鄉金興村番花路79巷17號之5<br>
-                代表人 : 鄭翔壕 ｜ 行動 : 0966-213-899<br>
-                電話 : 04-7683022 ｜ 統編 : 60385150
+              <div style="flex:1; min-width:0; text-align:right;">
+                <b>(乙方)暮川設計有限公司 :</b>
+                ${partyBSlotHtml}
+                <div style="font-size:0.82rem;">彰化縣秀水鄉金興村番花路79巷17號之5<br>代表人 : 鄭翔壕 ｜ 行動 : 0966-213-899<br>電話 : 04-7683022 ｜ 統編 : 60385150</div>
               </div>
             </div>
           `;
@@ -9215,7 +9658,10 @@
           const rawMergedHtml = this.isPreviewAll && previewContainer
             ? this.serializeCleanSheets(previewContainer)
             : (this.editedPagesHtml || this.buildMergedAllPagesHtml());
-          const liveEditedHtml = A4PrintPaginator.paginateHtmlString(rawMergedHtml, 'profit');
+          const slotReadyHtml = (typeof SignatureManager !== 'undefined')
+            ? SignatureManager.ensureSignSlotsInHtml(rawMergedHtml, 'quote')
+            : rawMergedHtml;
+          const liveEditedHtml = A4PrintPaginator.paginateHtmlString(slotReadyHtml, 'profit');
 
           SaveStatus.setSaving('2/2 產製多頁估價單 PDF...', 80);
           const res = await ApiQueue.sendRequest('generateQuotePdf', {
@@ -9395,6 +9841,7 @@
           delete this.editedDocs[this.currentDocTab];
         }
         this.renderA4Preview(true);
+        if (typeof SignatureManager !== 'undefined') SignatureManager.hydrateAllSlots();
         Toast.show('已還原為系統預設合約範本');
       },
 
@@ -9904,13 +10351,14 @@
 
                   <div style="font-family:'Noto Serif TC', serif; font-size:1.2rem; font-weight:700; margin-bottom:36px; letter-spacing:2px;">立約書人簽章</div>
 
-                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px; font-size:0.95rem; line-height:2.4; margin-bottom:60px;">
+                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:40px; font-size:0.95rem; line-height:2.25; margin-bottom:36px;">
                     <div>
                       <b>甲&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;方:</b> ${p.projectName || ''}<br>
                       <b>身分證字號(統編):</b> ${p.clientId || '____________________'}<br>
                       <b>地&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;址:</b> ${p.address || ''}<br>
                       <b>電&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;話:</b> ____________________<br>
-                      <div style="margin-top:20px;">(簽章)</div>
+                      <div style="margin-top:14px;">(簽章)</div>
+                      <div class="a4-sign-slot" data-slot-key="design_p5_partyA" data-sign-role="partyA" data-doc-type="design" data-slot-label="設計合約-第5頁-甲方"><span>甲方簽名</span></div>
                     </div>
                     <div>
                       <b>乙&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;方:</b> 暮川設計有限公司<br>
@@ -9919,7 +10367,8 @@
                       <b>統一編號:</b> 60385150<br>
                       <b>地&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;址:</b> 彰化縣秀水鄉金興村番花路79巷17-5號<br>
                       <b>電&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;話:</b> 0966-213-899<br>
-                      <div style="margin-top:20px;">(簽章)</div>
+                      <div style="margin-top:14px;">(簽章)</div>
+                      <div class="a4-sign-slot" data-slot-key="design_p5_partyB" data-sign-role="partyB" data-doc-type="design" data-slot-label="設計合約-第5頁-乙方"><span>乙方簽名</span></div>
                     </div>
                   </div>
 
@@ -10315,15 +10764,16 @@
                   </div>
 
                   <!-- 立委任契約書人簽章欄位 -->
-                  <div style="border-top:1.5px solid #111; padding-top:14px; margin-top:12px;">
-                    <div style="font-family:'Noto Serif TC', serif; font-size:1.1rem; font-weight:700; margin-bottom:12px;">立委任契約書人</div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; font-size:0.9rem; line-height:2.1;">
+                  <div class="a4-sign-block" style="border-top:1.5px solid #111; padding-top:12px; margin-top:10px;">
+                    <div style="font-family:'Noto Serif TC', serif; font-size:1.05rem; font-weight:700; margin-bottom:8px;">立委任契約書人</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px; font-size:0.88rem; line-height:1.9;">
                       <div>
                         <b>甲&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;方:</b> ${p.projectName || ''}<br>
                         <b>負&nbsp;&nbsp;責&nbsp;&nbsp;人:</b> ____________________<br>
                         <b>統一編號或國民身分證統一編號:</b> ${p.clientId || '____________________'}<br>
                         <b>地&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;址:</b> ${p.address || ''}<br>
                         <b>電&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;話:</b> ____________________
+                        <div class="a4-sign-slot" data-slot-key="constr_p9_partyA" data-sign-role="partyA" data-doc-type="constr" data-slot-label="工程承攬-第9頁-甲方"><span>甲方簽名</span></div>
                       </div>
                       <div>
                         <b>乙&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;方:</b> 暮川設計有限公司<br>
@@ -10331,9 +10781,10 @@
                         <b>統一編號:</b> 60385150<br>
                         <b>地&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;址:</b> 彰化縣秀水鄉金興村番花路79巷臨18-3號<br>
                         <b>電&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;話:</b> 0966213899
+                        <div class="a4-sign-slot" data-slot-key="constr_p9_partyB" data-sign-role="partyB" data-doc-type="constr" data-slot-label="工程承攬-第9頁-乙方"><span>乙方簽名</span></div>
                       </div>
                     </div>
-                    <div style="text-align:right; font-size:0.95rem; font-weight:600; letter-spacing:2px; margin-top:24px;">
+                    <div style="text-align:right; font-size:0.92rem; font-weight:600; letter-spacing:2px; margin-top:12px;">
                       中華民國&nbsp;&nbsp;&nbsp;&nbsp;${p.startROC.y}&nbsp;&nbsp;&nbsp;&nbsp;年&nbsp;&nbsp;&nbsp;&nbsp;${p.startROC.m}&nbsp;&nbsp;&nbsp;&nbsp;月&nbsp;&nbsp;&nbsp;&nbsp;${p.startROC.d}&nbsp;&nbsp;&nbsp;&nbsp;日
                     </div>
                   </div>
@@ -10372,18 +10823,19 @@
                     以上，乙方已明確告知甲方，甲方同意免除乙方責任，甲方瞭解並願自負責任，特立此切結為憑。
                   </div>
 
-                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:36px; padding-top:20px; border-top:1px solid #111111; font-size:0.9rem; line-height:2;">
+                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:22px; padding-top:14px; border-top:1px solid #111111; font-size:0.9rem; line-height:1.85;">
                     <div>
                       <b>立書人甲方：</b>${p.projectName || ''}<br>
                       <b>身分證字號：</b>${p.clientId || '____________________'}<br>
-                      <b>簽章：</b>____________________<br>
-                      <b>通訊地址：</b>${p.address || ''}
+                      <b>通訊地址：</b>${p.address || ''}<br>
+                      <div class="a4-sign-slot" data-slot-key="affidavit_p1_partyA" data-sign-role="partyA" data-doc-type="affidavit" data-slot-label="工程聲明切結書-甲方"><span>甲方簽名</span></div>
                     </div>
                     <div>
                       <b>乙方：暮川設計有限公司</b><br>
                       <b>負責人：</b>鄭翔壕<br>
                       <b>統一編號：</b>60385150<br>
                       <b>公司地址：</b>彰化縣秀水鄉金興村番花路79巷17-5號
+                      <div class="a4-sign-slot" data-slot-key="affidavit_p1_partyB" data-sign-role="partyB" data-doc-type="affidavit" data-slot-label="工程聲明切結書-乙方"><span>乙方簽名</span></div>
                     </div>
                   </div>
                   
@@ -10583,15 +11035,17 @@
                   </table>
 
                   <!-- 雙方簽名欄位 -->
-                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:28px; padding-top:20px; border-top:1.5px solid #111111; font-size:0.92rem; line-height:1.9;">
+                  <div class="a4-sign-block" style="display:grid; grid-template-columns:1fr 1fr; gap:36px; margin-top:16px; padding-top:12px; border-top:1.5px solid #111111; font-size:0.88rem; line-height:1.7;">
                     <div>
-                      <b>甲方簽名：</b>____________________<br>
+                      <b>甲方簽名：</b>
+                      <div class="a4-sign-slot" data-slot-key="affidavit_p5_partyA" data-sign-role="partyA" data-doc-type="affidavit" data-slot-label="乙方聲明與承諾事項-甲方"><span>甲方簽名</span></div>
                       <b>身分證字號：</b>${p.clientId || '____________________'}<br>
                       <b>日期：</b>中華民國    ${p.startROC.y}    年    ${p.startROC.m}    月    ${p.startROC.d}    日
                     </div>
                     <div>
-                      <b>乙方簽名：</b>暮川設計有限公司<br>
-                      <b>負責人：</b>鄭翔壕 (簽章)<br>
+                      <b>乙方簽名：</b>暮川設計有限公司
+                      <div class="a4-sign-slot" data-slot-key="affidavit_p5_partyB" data-sign-role="partyB" data-doc-type="affidavit" data-slot-label="乙方聲明與承諾事項-乙方"><span>乙方簽名</span></div>
+                      <b>負責人：</b>鄭翔壕<br>
                       <b>日期：</b>中華民國    ${p.startROC.y}    年    ${p.startROC.m}    月    ${p.startROC.d}    日
                     </div>
                   </div>
@@ -10628,10 +11082,15 @@
       },
 
       getResolvedDocHtml(tabKey, p) {
-        if (this.editedDocs && this.editedDocs[tabKey]) {
-          return this.applyLiveParamsToHtml(this.editedDocs[tabKey], p);
+        const raw = (this.editedDocs && this.editedDocs[tabKey])
+          ? this.applyLiveParamsToHtml(this.editedDocs[tabKey], p)
+          : this.getDocHtml(tabKey, p);
+        const docTypeMap = { design_body: 'design', constr_body: 'constr', affidavit: 'affidavit' };
+        const dt = docTypeMap[tabKey] || '';
+        if (dt && typeof SignatureManager !== 'undefined') {
+          return SignatureManager.ensureSignSlotsInHtml(raw, dt);
         }
-        return this.getDocHtml(tabKey, p);
+        return raw;
       },
 
       wrapDocGroupHtml(tabKey, rawHtml) {
@@ -10749,7 +11208,13 @@
         } else {
           canvas.innerHTML = this.wrapDocGroupHtml(this.currentDocTab, this.getResolvedDocHtml(this.currentDocTab, p));
         }
+        if (typeof SignatureManager !== 'undefined') {
+          SignatureManager.ensureContainerSlots(canvas);
+        }
         A4EditableEngine.bind(canvas, 'legal', this.isPreviewAll);
+        if (typeof SignatureManager !== 'undefined') {
+          SignatureManager.hydrateContainerSlots(canvas);
+        }
         A4Scaler.fitContainer(canvas);
         RedrawIcons();
       },
@@ -10953,6 +11418,8 @@
               StateStore.state.contractorInquiries = res.contractorInquiries || [];
               StateStore.state.vendorBindings = res.vendorBindings || [];
               StateStore.state.audioHistory = res.audioHistory || [];
+              StateStore.state.signSlots = (res.signSlots && typeof res.signSlots === 'object') ? { ...res.signSlots } : {};
+              StateStore.state.signLinks = Array.isArray(res.signLinks) ? [...res.signLinks] : [];
               CategoryCombo.hydrate(res.categoryHistory || [], res.deletedCategories || []);
               AudioManager.sessionClips = [];
               AudioManager.renderClipsAccordion();
@@ -11050,6 +11517,7 @@
                 const inF = document.getElementById('profit-input-fee'); if (inF) inF.value = 8;
                 ProfitManager.renderPreview();
               }
+              if (typeof SignatureManager !== 'undefined') SignatureManager.hydrateAllSlots();
 
               if (!isFromCache) {
                 try {
@@ -11192,6 +11660,8 @@
         StateStore.state.quotationTableItems = [];
         StateStore.state.interviewRecords = [];
         StateStore.state.audioHistory = [];
+        StateStore.state.signSlots = {};
+        StateStore.state.signLinks = [];
         StateStore.state.activeRecordIdx = 0;
         AudioManager.sessionClips = [];
         AudioManager.renderClipsAccordion();
@@ -11219,6 +11689,7 @@
         CostManager.init();
         QuoteManager.init();
         LegalManager.renderA4Preview(false);
+        if (typeof SignatureManager !== 'undefined') SignatureManager.hydrateAllSlots();
         SaveStatus.setIdle('尚未選擇專案（全新空白）');
       }
     };
@@ -11432,8 +11903,977 @@
       }
     });
 
+    const SignaturePadModal = {
+      initialized: false,
+      isOpen: false,
+      isDrawing: false,
+      isSubmitting: false,
+      activePointerId: null,
+      activeTouchId: null,
+      strokes: [],
+      currentStroke: null,
+      canvas: null,
+      ctx: null,
+      canvasCssW: 360,
+      canvasCssH: 260,
+      savedBodyOverflow: '',
+      savedHtmlOverflow: '',
+      options: null,
+
+      init() {
+        if (this.initialized) return;
+        this.initialized = true;
+        this.canvas = document.getElementById('sign-pad-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+
+        if (window.PointerEvent) {
+          this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
+          this.canvas.addEventListener('pointermove', (e) => this.onPointerMove(e));
+          this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
+          this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+        } else {
+          this.canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
+          this.canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
+          this.canvas.addEventListener('touchend', (e) => this.onTouchEnd(e), { passive: false });
+          this.canvas.addEventListener('touchcancel', (e) => this.onTouchEnd(e), { passive: false });
+        }
+
+        const onViewportResize = () => {
+          if (!this.isOpen) return;
+          requestAnimationFrame(() => this.resizeCanvas());
+        };
+        window.addEventListener('resize', onViewportResize);
+        window.addEventListener('orientationchange', () => setTimeout(onViewportResize, 120));
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', onViewportResize);
+        }
+      },
+
+      open(opts) {
+        this.init();
+        this.options = opts || {};
+        this.strokes = [];
+        this.currentStroke = null;
+        this.isDrawing = false;
+        this.isSubmitting = false;
+        this.activePointerId = null;
+        this.activeTouchId = null;
+
+        const roleLabel = this.options.role === 'partyB' ? '乙方' : '甲方';
+        const roleEl = document.getElementById('sign-pad-role-label');
+        if (roleEl) roleEl.textContent = roleLabel;
+
+        const sameRoleCount = Array.isArray(this.options.sameRoleKeys) ? this.options.sameRoleKeys.length : 1;
+        const applyRow = document.getElementById('sign-pad-apply-all-row');
+        const applyChk = document.getElementById('sign-pad-apply-all-chk');
+        const applyTxt = document.getElementById('sign-pad-apply-all-text');
+        if (applyRow && applyChk && applyTxt) {
+          if (sameRoleCount > 1) {
+            applyRow.classList.add('visible');
+            applyChk.checked = true;
+            applyTxt.textContent = `同步套用至本文件所有${roleLabel}簽名欄`;
+          } else {
+            applyRow.classList.remove('visible');
+            applyChk.checked = false;
+          }
+        }
+
+        this.savedBodyOverflow = document.body.style.overflow;
+        this.savedHtmlOverflow = document.documentElement.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+
+        const overlay = document.getElementById('sign-pad-overlay');
+        if (overlay) overlay.classList.add('active');
+        this.isOpen = true;
+        this.setBusy(false);
+        RedrawIcons();
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => this.resizeCanvas());
+        });
+      },
+
+      close() {
+        if (this.isSubmitting) return;
+        const overlay = document.getElementById('sign-pad-overlay');
+        if (overlay) overlay.classList.remove('active');
+        document.body.style.overflow = this.savedBodyOverflow || '';
+        document.documentElement.style.overflow = this.savedHtmlOverflow || '';
+        this.isOpen = false;
+        this.activePointerId = null;
+        this.activeTouchId = null;
+      },
+
+      setBusy(busy) {
+        this.isSubmitting = Boolean(busy);
+        const btnConfirm = document.getElementById('btn-pad-confirm');
+        const btnUndo = document.getElementById('btn-pad-undo');
+        const btnClear = document.getElementById('btn-pad-clear');
+        const btnCancel = document.getElementById('btn-pad-cancel');
+        if (btnUndo) btnUndo.disabled = busy;
+        if (btnClear) btnClear.disabled = busy;
+        if (btnCancel) btnCancel.disabled = busy;
+        if (btnConfirm) {
+          btnConfirm.disabled = busy;
+          btnConfirm.innerHTML = busy
+            ? '<i data-lucide="loader" class="is-spinning"></i>'
+            : '<i data-lucide="check"></i>';
+          RedrawIcons();
+        }
+      },
+
+      resizeCanvas() {
+        if (!this.canvas || !this.ctx || !this.isOpen) return;
+        const wrap = document.getElementById('sign-pad-canvas-wrap');
+        const rect = (wrap || this.canvas).getBoundingClientRect();
+        const cssW = Math.max(120, Math.floor(rect.width));
+        const cssH = Math.max(120, Math.floor(rect.height));
+        const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+
+        this.canvasCssW = cssW;
+        this.canvasCssH = cssH;
+        this.canvas.width = Math.round(cssW * dpr);
+        this.canvas.height = Math.round(cssH * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.redraw();
+      },
+
+      getNormalizedPoint(clientX, clientY) {
+        const rect = this.canvas.getBoundingClientRect();
+        const nx = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
+        const ny = Math.min(1, Math.max(0, (clientY - rect.top) / Math.max(1, rect.height)));
+        return { x: nx, y: ny };
+      },
+
+      onPointerDown(e) {
+        if (this.isSubmitting || this.activePointerId !== null) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        this.activePointerId = e.pointerId;
+        this.isDrawing = true;
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        this.currentStroke = [this.getNormalizedPoint(e.clientX, e.clientY)];
+        this.strokes.push(this.currentStroke);
+        this.redraw();
+      },
+
+      onPointerMove(e) {
+        if (!this.isDrawing || e.pointerId !== this.activePointerId || !this.currentStroke) return;
+        e.preventDefault();
+        const pt = this.getNormalizedPoint(e.clientX, e.clientY);
+        const last = this.currentStroke[this.currentStroke.length - 1];
+        if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) > 0.0015) {
+          this.currentStroke.push(pt);
+          this.redraw();
+        }
+      },
+
+      onPointerUp(e) {
+        if (e.pointerId !== this.activePointerId) return;
+        e.preventDefault();
+        try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        this.activePointerId = null;
+        this.isDrawing = false;
+        this.currentStroke = null;
+      },
+
+      onTouchStart(e) {
+        if (this.isSubmitting || this.activeTouchId !== null || !e.changedTouches.length) return;
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        this.activeTouchId = t.identifier;
+        this.isDrawing = true;
+        this.currentStroke = [this.getNormalizedPoint(t.clientX, t.clientY)];
+        this.strokes.push(this.currentStroke);
+        this.redraw();
+      },
+
+      onTouchMove(e) {
+        if (!this.isDrawing || this.activeTouchId === null || !this.currentStroke) return;
+        e.preventDefault();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          if (t.identifier === this.activeTouchId) {
+            const pt = this.getNormalizedPoint(t.clientX, t.clientY);
+            const last = this.currentStroke[this.currentStroke.length - 1];
+            if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) > 0.0015) {
+              this.currentStroke.push(pt);
+              this.redraw();
+            }
+            break;
+          }
+        }
+      },
+
+      onTouchEnd(e) {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === this.activeTouchId) {
+            e.preventDefault();
+            this.activeTouchId = null;
+            this.isDrawing = false;
+            this.currentStroke = null;
+            break;
+          }
+        }
+      },
+
+      drawStrokeList(ctx, strokes, offsetX, offsetY, drawW, drawH, strokeWidth) {
+        ctx.strokeStyle = '#111111';
+        ctx.fillStyle = '#111111';
+        ctx.lineWidth = strokeWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        strokes.forEach(rawPts => {
+          if (!rawPts || rawPts.length === 0) return;
+          const pts = rawPts.map(p => ({ x: offsetX + p.x * drawW, y: offsetY + p.y * drawH }));
+          if (pts.length === 1) {
+            ctx.beginPath();
+            ctx.arc(pts[0].x, pts[0].y, Math.max(1.2, strokeWidth / 2), 0, Math.PI * 2);
+            ctx.fill();
+            return;
+          }
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          if (pts.length === 2) {
+            ctx.lineTo(pts[1].x, pts[1].y);
+          } else {
+            for (let i = 1; i < pts.length - 1; i++) {
+              const midX = (pts[i].x + pts[i + 1].x) / 2;
+              const midY = (pts[i].y + pts[i + 1].y) / 2;
+              ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+            }
+            const last = pts[pts.length - 1];
+            ctx.lineTo(last.x, last.y);
+          }
+          ctx.stroke();
+        });
+      },
+
+      redraw() {
+        if (!this.ctx) return;
+        const w = this.canvasCssW;
+        const h = this.canvasCssH;
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.fillRect(0, 0, w, h);
+        const lineW = Math.max(2, Math.min(4.5, Math.min(w, h) * 0.0085));
+        this.drawStrokeList(this.ctx, this.strokes, 0, 0, w, h, lineW);
+      },
+
+      undo() {
+        if (this.isSubmitting || this.strokes.length === 0) return;
+        this.strokes.pop();
+        this.redraw();
+      },
+
+      clear() {
+        if (this.isSubmitting) return;
+        this.strokes = [];
+        this.currentStroke = null;
+        this.redraw();
+      },
+
+      exportPngDataUrl() {
+        const W = 900;
+        const H = 360;
+        const off = document.createElement('canvas');
+        off.width = W;
+        off.height = H;
+        const offCtx = off.getContext('2d');
+        offCtx.fillStyle = '#FFFFFF';
+        offCtx.fillRect(0, 0, W, H);
+
+        const padX = 32;
+        const padTop = 18;
+        const dateReserveH = 56;
+        const maxDrawW = W - padX * 2;
+        const maxDrawH = H - dateReserveH - padTop;
+        const srcW = Math.max(1, this.canvasCssW);
+        const srcH = Math.max(1, this.canvasCssH);
+        const fitScale = Math.min(maxDrawW / srcW, maxDrawH / srcH);
+        const drawW = srcW * fitScale;
+        const drawH = srcH * fitScale;
+        const offsetX = padX + (maxDrawW - drawW) / 2;
+        const offsetY = padTop + (maxDrawH - drawH) / 2;
+
+        const exportLineW = Math.max(4.5, Math.min(8, Math.min(drawW, drawH) * 0.018));
+        this.drawStrokeList(offCtx, this.strokes, offsetX, offsetY, drawW, drawH, exportLineW);
+
+        const twDate = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Taipei',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date()).replace(/-/g, '/');
+
+        offCtx.fillStyle = '#444444';
+        offCtx.font = '24px "Noto Sans TC", sans-serif';
+        offCtx.textAlign = 'right';
+        offCtx.textBaseline = 'bottom';
+        offCtx.fillText(twDate, W - 28, H - 20);
+
+        return off.toDataURL('image/png');
+      },
+
+      async confirm() {
+        if (this.isSubmitting) return;
+        if (this.strokes.length === 0) {
+          Toast.show('請先完成簽名再按確認', 'error');
+          return;
+        }
+        const applyChk = document.getElementById('sign-pad-apply-all-chk');
+        const applyAll = Boolean(applyChk && applyChk.checked && Array.isArray(this.options.sameRoleKeys) && this.options.sameRoleKeys.length > 1);
+        const pngDataUrl = this.exportPngDataUrl();
+
+        this.setBusy(true);
+        try {
+          if (typeof this.options.onConfirm === 'function') {
+            await this.options.onConfirm({ pngBase64: pngDataUrl, applyAll: applyAll });
+          }
+          this.setBusy(false);
+          this.close();
+        } catch (err) {
+          this.setBusy(false);
+          Toast.show((err && err.message) ? err.message : '簽名上傳失敗，請重試', 'error');
+        }
+      }
+    };
+
+    const SignatureManager = {
+      eventsBound: false,
+      lastModalDocTypes: ['design', 'constr', 'affidavit'],
+      docTypeLabels: {
+        quote: '估價單',
+        design: '設計合約',
+        constr: '工程承攬',
+        affidavit: '切結與聲明書'
+      },
+
+      initGlobalEvents() {
+        if (this.eventsBound) return;
+        this.eventsBound = true;
+        document.addEventListener('click', (e) => {
+          const clearBtn = e.target.closest('.a4-sign-clear-btn');
+          if (clearBtn) {
+            const slotEl = clearBtn.closest('.a4-sign-slot');
+            if (!slotEl) return;
+            e.preventDefault();
+            e.stopPropagation();
+            this.handleClearButtonClick(clearBtn, slotEl.getAttribute('data-slot-key'));
+            return;
+          }
+          const slotEl = e.target.closest('.a4-sign-slot');
+          if (!slotEl) return;
+          if (slotEl.closest('#quote-preview-container, #legal-preview-canvas, #row-editor-body')) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.openSlotForSignature(slotEl);
+          }
+        }, true);
+      },
+
+      cleanCategoryForSlot(category) {
+        const clean = String(category || '綜合工程').trim().replace(/[\s\\/:*?"<>|#%&]+/g, '');
+        return clean || '綜合工程';
+      },
+
+      buildSlotHtml({ slotKey, role, docType, label, alignRight = false }) {
+        const safeKey = AudioManager.escapeHtml(slotKey || '');
+        const safeRole = role === 'partyB' ? 'partyB' : 'partyA';
+        const safeDoc = AudioManager.escapeHtml(docType || 'quote');
+        const safeLabel = AudioManager.escapeHtml(label || safeKey);
+        const placeholder = safeRole === 'partyB' ? '乙方簽名' : '甲方簽名';
+        const alignCls = alignRight ? ' align-right' : '';
+        return `<div class="a4-sign-slot${alignCls}" data-slot-key="${safeKey}" data-sign-role="${safeRole}" data-doc-type="${safeDoc}" data-slot-label="${safeLabel}" contenteditable="false"><span>${placeholder}</span></div>`;
+      },
+
+      ensureSignSlotsInHtml(rawHtml, docType) {
+        const src = String(rawHtml || '');
+        if (!src || !docType) return src;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = src;
+        const sheets = Array.from(wrap.querySelectorAll('.a4-sheet'));
+        if (sheets.length === 0) return src;
+        let mutated = false;
+
+        sheets.forEach(sheet => {
+          if (sheet.querySelector('.a4-cover-page')) return;
+          if (sheet.querySelector('.a4-sign-slot')) return;
+          const text = sheet.textContent || '';
+
+          if (docType === 'quote') {
+            const tabKey = sheet.getAttribute('data-tab-key') || '';
+            if (tabKey === 'summary' || !text.includes('(甲方)客戶簽名')) return;
+            let catName = tabKey;
+            if (!catName) {
+              const titleEl = Array.from(sheet.querySelectorAll('div')).find(d => /^[一二三四五六七八九十]+、/.test((d.textContent || '').trim()));
+              catName = titleEl ? titleEl.textContent.trim().replace(/^[一二三四五六七八九十]+、/, '').replace(/（續.*）$/, '').trim() : '綜合工程';
+            }
+            const cleanCat = this.cleanCategoryForSlot(catName);
+            const signRow = Array.from(sheet.querySelectorAll('div')).find(d => (d.textContent || '').includes('(甲方)客戶簽名') && (d.textContent || '').includes('(乙方)暮川設計有限公司') && d.children.length >= 2);
+            if (signRow) {
+              signRow.classList.add('a4-sign-block');
+              const cols = Array.from(signRow.children);
+              if (cols[0]) {
+                cols[0].innerHTML = cols[0].innerHTML.replace(/_{6,}/g, '') + this.buildSlotHtml({ slotKey: `quote_${cleanCat}_partyA`, role: 'partyA', docType: 'quote', label: `估價單-${catName}-甲方`, alignRight: false });
+              }
+              if (cols[1]) {
+                const slotB = this.buildSlotHtml({ slotKey: `quote_${cleanCat}_partyB`, role: 'partyB', docType: 'quote', label: `估價單-${catName}-乙方`, alignRight: true });
+                cols[1].innerHTML = cols[1].innerHTML.replace(/(<b>\(乙方\)暮川設計有限公司\s*:<\/b>)/, `$1${slotB}`);
+              }
+              mutated = true;
+            }
+          } else if (docType === 'design' && text.includes('立約書人簽章')) {
+            const grid = Array.from(sheet.querySelectorAll('div')).find(d => (d.style && d.style.display === 'grid') && (d.textContent || '').includes('身分證字號'));
+            if (grid && grid.children.length >= 2) {
+              grid.classList.add('a4-sign-block');
+              grid.children[0].insertAdjacentHTML('beforeend', this.buildSlotHtml({ slotKey: 'design_p5_partyA', role: 'partyA', docType: 'design', label: '設計合約-第5頁-甲方', alignRight: false }));
+              grid.children[1].insertAdjacentHTML('beforeend', this.buildSlotHtml({ slotKey: 'design_p5_partyB', role: 'partyB', docType: 'design', label: '設計合約-第5頁-乙方', alignRight: false }));
+              mutated = true;
+            }
+          } else if (docType === 'constr' && text.includes('立委任契約書人')) {
+            const grid = Array.from(sheet.querySelectorAll('div')).find(d => (d.style && d.style.display === 'grid') && (d.textContent || '').includes('統一編號或國民身分證統一編號'));
+            if (grid && grid.children.length >= 2) {
+              grid.classList.add('a4-sign-block');
+              grid.children[0].insertAdjacentHTML('beforeend', this.buildSlotHtml({ slotKey: 'constr_p9_partyA', role: 'partyA', docType: 'constr', label: '工程承攬-第9頁-甲方', alignRight: false }));
+              grid.children[1].insertAdjacentHTML('beforeend', this.buildSlotHtml({ slotKey: 'constr_p9_partyB', role: 'partyB', docType: 'constr', label: '工程承攬-第9頁-乙方', alignRight: false }));
+              mutated = true;
+            }
+          } else if (docType === 'affidavit') {
+            if (text.includes('工程聲明切結書') && text.includes('立書人甲方')) {
+              const grid = Array.from(sheet.querySelectorAll('div')).find(d => (d.style && d.style.display === 'grid') && (d.textContent || '').includes('立書人甲方'));
+              if (grid && grid.children.length >= 2) {
+                grid.classList.add('a4-sign-block');
+                grid.children[0].insertAdjacentHTML('beforeend', this.buildSlotHtml({ slotKey: 'affidavit_p1_partyA', role: 'partyA', docType: 'affidavit', label: '工程聲明切結書-甲方', alignRight: false }));
+                grid.children[1].insertAdjacentHTML('beforeend', this.buildSlotHtml({ slotKey: 'affidavit_p1_partyB', role: 'partyB', docType: 'affidavit', label: '工程聲明切結書-乙方', alignRight: false }));
+                mutated = true;
+              }
+            } else if (text.includes('乙方聲明與承諾事項') && text.includes('甲方簽名')) {
+              const grid = Array.from(sheet.querySelectorAll('div')).find(d => (d.style && d.style.display === 'grid') && (d.textContent || '').includes('甲方簽名'));
+              if (grid && grid.children.length >= 2) {
+                grid.classList.add('a4-sign-block');
+                grid.children[0].innerHTML = grid.children[0].innerHTML.replace(/<b>甲方簽名：<\/b>_{6,}/, `<b>甲方簽名：</b>${this.buildSlotHtml({ slotKey: 'affidavit_p5_partyA', role: 'partyA', docType: 'affidavit', label: '乙方聲明與承諾事項-甲方', alignRight: false })}`);
+                grid.children[1].innerHTML = grid.children[1].innerHTML.replace(/(<b>乙方簽名：<\/b>暮川設計有限公司)/, `$1${this.buildSlotHtml({ slotKey: 'affidavit_p5_partyB', role: 'partyB', docType: 'affidavit', label: '乙方聲明與承諾事項-乙方', alignRight: false })}`);
+                mutated = true;
+              }
+            }
+          }
+        });
+
+        return mutated ? wrap.innerHTML : src;
+      },
+
+      ensureContainerSlots(container, fixedDocType = '') {
+        if (!container) return;
+        const sheets = Array.from(container.querySelectorAll('.a4-sheet'));
+        sheets.forEach(sheet => {
+          if (sheet.querySelector('.a4-cover-page') || sheet.querySelector('.a4-sign-slot')) return;
+          let dt = fixedDocType;
+          if (!dt) {
+            const dKey = sheet.getAttribute('data-doc-key') || '';
+            if (dKey === 'design_body') dt = 'design';
+            else if (dKey === 'constr_body') dt = 'constr';
+            else if (dKey === 'affidavit') dt = 'affidavit';
+          }
+          if (!dt) return;
+          const patched = this.ensureSignSlotsInHtml(sheet.outerHTML, dt);
+          if (patched !== sheet.outerHTML) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = patched;
+            if (tmp.firstElementChild) {
+              sheet.replaceWith(tmp.firstElementChild);
+            }
+          }
+        });
+      },
+
+      hydrateContainerSlots(container) {
+        if (!container) return;
+        const slotsMap = StateStore.state.signSlots || {};
+        container.querySelectorAll('.a4-sign-slot').forEach(el => {
+          const key = el.getAttribute('data-slot-key') || '';
+          const role = el.getAttribute('data-sign-role') === 'partyB' ? 'partyB' : 'partyA';
+          const info = key && slotsMap[key] ? slotsMap[key] : null;
+          el.setAttribute('contenteditable', 'false');
+          if (info && info.url) {
+            el.classList.add('is-signed');
+            el.title = '點擊可重新簽名';
+            el.innerHTML = `<img src="${AudioManager.escapeHtml(info.url)}" alt="簽名"><button type="button" class="a4-sign-clear-btn" title="清除此簽名" aria-label="清除此簽名" contenteditable="false"><i data-lucide="x"></i></button>`;
+          } else {
+            el.classList.remove('is-signed');
+            el.title = '點擊開啟全螢幕簽名板';
+            el.innerHTML = `<span>${role === 'partyB' ? '乙方簽名' : '甲方簽名'}</span>`;
+          }
+        });
+        RedrawIcons();
+      },
+
+      hydrateAllSlots() {
+        this.hydrateContainerSlots(document.getElementById('quote-preview-container'));
+        this.hydrateContainerSlots(document.getElementById('legal-preview-canvas'));
+        const modalBody = document.getElementById('row-editor-body');
+        if (modalBody && RowEditorModal.isOpen) {
+          this.hydrateContainerSlots(modalBody);
+        }
+      },
+
+      getUniqueCategoriesFromQuotes() {
+        const items = StateStore.state.quotationTableItems || [];
+        const cats = [];
+        items.forEach(it => {
+          const c = String(it.category || '').trim() || '綜合工程';
+          if (!cats.includes(c)) cats.push(c);
+        });
+        return cats;
+      },
+
+      collectSameRoleKeys(docType, role, clickedKey, containerEl) {
+        const keys = [];
+        const labels = {};
+        if (docType === 'quote') {
+          this.getUniqueCategoriesFromQuotes().forEach(cat => {
+            const clean = this.cleanCategoryForSlot(cat);
+            const k = `quote_${clean}_${role}`;
+            if (keys.indexOf(k) === -1) keys.push(k);
+            labels[k] = `估價單-${cat}-${role === 'partyB' ? '乙方' : '甲方'}`;
+          });
+        }
+        const scope = containerEl || document;
+        scope.querySelectorAll(`.a4-sign-slot[data-sign-role="${role}"]`).forEach(el => {
+          const k = el.getAttribute('data-slot-key') || '';
+          const lb = el.getAttribute('data-slot-label') || k;
+          if (!k) return;
+          if (docType === 'quote' && !k.startsWith('quote_')) return;
+          if (docType !== 'quote' && k.startsWith('quote_')) return;
+          if (keys.indexOf(k) === -1) keys.push(k);
+          labels[k] = lb;
+        });
+        if (clickedKey && keys.indexOf(clickedKey) === -1) {
+          keys.push(clickedKey);
+          labels[clickedKey] = clickedKey;
+        }
+        return { keys, labels };
+      },
+
+      openSlotForSignature(slotEl) {
+        const pId = StateStore.get('activeProject');
+        if (!pId) {
+          Toast.show('請先選擇或新建專案', 'error');
+          return;
+        }
+        const slotKey = slotEl.getAttribute('data-slot-key') || '';
+        const role = slotEl.getAttribute('data-sign-role') === 'partyB' ? 'partyB' : 'partyA';
+        const docType = slotEl.getAttribute('data-doc-type') || 'quote';
+        if (!slotKey) return;
+
+        const containerEl = slotEl.closest('#quote-preview-container, #legal-preview-canvas, #row-editor-body');
+        const { keys: sameRoleKeys, labels: slotLabels } = this.collectSameRoleKeys(docType, role, slotKey, containerEl);
+
+        SignaturePadModal.open({
+          role: role,
+          sameRoleKeys: sameRoleKeys,
+          onConfirm: async ({ pngBase64, applyAll }) => {
+            const targetSlotKeys = applyAll && sameRoleKeys.length > 1 ? sameRoleKeys : [slotKey];
+            SaveStatus.setSaving('儲存簽名圖檔至雲端硬碟...', 65);
+            const res = await ApiQueue.sendRequest('saveSignatureImage', {
+              projectId: pId,
+              token: '',
+              docType: docType,
+              targetSlotKeys: targetSlotKeys,
+              slotLabels: slotLabels,
+              role: role,
+              pngBase64: pngBase64,
+              ua: navigator.userAgent || ''
+            });
+            if (res && res.signSlots) {
+              StateStore.state.signSlots = res.signSlots;
+              this.hydrateAllSlots();
+              SaveStatus.setSaved('簽名圖檔已歸檔並同步全案');
+              Toast.show('簽名已儲存並自動壓印日期');
+            }
+          }
+        });
+      },
+
+      handleClearButtonClick(btn, slotKey) {
+        if (!slotKey) return;
+        if (btn.dataset.confirming === 'true') {
+          btn.dataset.confirming = 'false';
+          btn.classList.remove('is-confirming');
+          this.clearSlot(btn, slotKey);
+          return;
+        }
+        btn.dataset.confirming = 'true';
+        btn.classList.add('is-confirming');
+        btn.title = '再次點擊確認清除';
+        btn.setAttribute('aria-label', '再次點擊確認清除');
+        btn.innerHTML = '<i data-lucide="trash-2"></i>';
+        RedrawIcons();
+        setTimeout(() => {
+          if (btn.dataset.confirming === 'true') {
+            btn.dataset.confirming = 'false';
+            btn.classList.remove('is-confirming');
+            btn.title = '清除此簽名';
+            btn.setAttribute('aria-label', '清除此簽名');
+            btn.innerHTML = '<i data-lucide="x"></i>';
+            RedrawIcons();
+          }
+        }, 3000);
+      },
+
+      async clearSlot(btn, slotKey) {
+        const pId = StateStore.get('activeProject');
+        if (!pId) return;
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader" class="is-spinning"></i>';
+        RedrawIcons();
+        SaveStatus.setSaving('清除簽名紀錄中...', 60);
+        try {
+          const res = await ApiQueue.sendRequest('clearSignatureSlot', {
+            projectId: pId,
+            token: '',
+            slotKey: slotKey,
+            ua: navigator.userAgent || ''
+          });
+          if (res && res.signSlots) {
+            StateStore.state.signSlots = res.signSlots;
+            this.hydrateAllSlots();
+            SaveStatus.setSaved('簽名已清除並同步全案');
+            Toast.show('簽名已清除，可重新簽署');
+          }
+        } catch (err) {
+          SaveStatus.setError('清除簽名失敗');
+          Toast.show('清除失敗: ' + (err.message || err), 'error');
+          this.hydrateAllSlots();
+        }
+      },
+
+      openQuoteSignModal() {
+        const pId = StateStore.get('activeProject');
+        if (!pId) {
+          Toast.show('請先選擇或新建專案', 'error');
+          return;
+        }
+        const cats = this.getUniqueCategoriesFromQuotes();
+        if (cats.length === 0) {
+          Toast.show('目前無報價工種可簽名，請先新增項目', 'info');
+          return;
+        }
+        const bodyHtml = `
+          <div style="font-size:0.86rem; color:var(--text-secondary);">點擊虛線簽名框即可開啟全螢幕簽名板，完成後自動壓印日期。</div>
+          ${cats.map(cat => {
+            const clean = this.cleanCategoryForSlot(cat);
+            const slotA = this.buildSlotHtml({ slotKey: `quote_${clean}_partyA`, role: 'partyA', docType: 'quote', label: `估價單-${cat}-甲方`, alignRight: false });
+            const slotB = this.buildSlotHtml({ slotKey: `quote_${clean}_partyB`, role: 'partyB', docType: 'quote', label: `估價單-${cat}-乙方`, alignRight: false });
+            return `
+              <div class="sign-manage-card">
+                <div class="sign-manage-cat">${AudioManager.escapeHtml(cat)}</div>
+                <div class="sign-manage-roles">
+                  <div class="sign-manage-slot-wrap">
+                    <label class="row-modal-label">甲方</label>
+                    ${slotA}
+                  </div>
+                  <div class="sign-manage-slot-wrap">
+                    <label class="row-modal-label">乙方</label>
+                    ${slotB}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+        const footerHtml = `
+          <button type="button" class="sign-icon-sq" onclick="SignatureManager.openLinkModal(['quote'])" title="產生簽署連結" aria-label="產生簽署連結"><i data-lucide="link"></i></button>
+          <button type="button" class="sign-icon-sq primary" onclick="RowEditorModal.close()" title="完成關閉" aria-label="完成關閉"><i data-lucide="check"></i></button>
+        `;
+        RowEditorModal.open({
+          title: '簽名管理',
+          bodyHtml: bodyHtml,
+          footerHtml: footerHtml,
+          onOpen: (bodyEl) => this.hydrateContainerSlots(bodyEl)
+        });
+      },
+
+      sanitizeSnapshotHtml(rawHtml) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = String(rawHtml || '');
+        tmp.querySelectorAll('script').forEach(el => el.remove());
+        tmp.querySelectorAll('a[onclick*="switchSheetTab"]').forEach(a => {
+          const span = document.createElement('span');
+          span.textContent = a.textContent || '';
+          a.replaceWith(span);
+        });
+        tmp.querySelectorAll('#val-total-cost, #val-margin-rate, #val-gross-profit-amt, .profit-metrics-grid').forEach(el => el.remove());
+        tmp.querySelectorAll('*').forEach(el => {
+          el.removeAttribute('contenteditable');
+          el.removeAttribute('data-edit-bound');
+          el.removeAttribute('data-header-bound');
+          el.removeAttribute('data-editing-header');
+          el.removeAttribute('data-last-line-count');
+          el.removeAttribute('data-normalized');
+          el.removeAttribute('data-spacers-filled');
+          el.removeAttribute('data-auto-extended');
+          Array.from(el.attributes).forEach(attr => {
+            if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+            if (attr.name === 'href' && /^javascript:/i.test(attr.value || '')) el.setAttribute('href', '#');
+          });
+        });
+        tmp.querySelectorAll('.a4-sign-slot').forEach(el => {
+          const role = el.getAttribute('data-sign-role') === 'partyB' ? 'partyB' : 'partyA';
+          el.classList.remove('is-signed');
+          el.innerHTML = `<span>${role === 'partyB' ? '乙方簽名' : '甲方簽名'}</span>`;
+        });
+        return tmp.innerHTML;
+      },
+
+      buildBundleSnapshot(docTypes) {
+        const selected = Array.isArray(docTypes) ? docTypes : [];
+        const parts = [];
+
+        if (selected.includes('quote')) {
+          const quoteItems = StateStore.state.quotationTableItems || [];
+          if (quoteItems.length === 0) {
+            throw new Error('目前無報價工項可打包估價單');
+          }
+          const qContainer = document.getElementById('quote-preview-container');
+          if (qContainer && qContainer.querySelectorAll('.a4-sheet').length > 0 && ProfitManager.hasUserEdited && !ProfitManager.isPreviewAll) {
+            ProfitManager.syncEditedDomAndPageNumbers(false);
+          } else if (!ProfitManager.allPages || ProfitManager.allPages.length === 0) {
+            ProfitManager.renderPreview();
+          }
+          const rawQuote = (ProfitManager.editedTabHtmlMap && Object.keys(ProfitManager.editedTabHtmlMap).length > 0)
+            ? ProfitManager.buildMergedAllPagesHtml()
+            : (ProfitManager.allPages || []).map(tp => `
+                <div class="a4-sheet" data-tab-key="${AudioManager.escapeHtml(tp.tabKey)}" data-tab-title="${AudioManager.escapeHtml(tp.tabTitle)}">
+                  <div class="a4-body-page">
+                    <div>${tp.bodyHtml}</div>
+                    <div class="a4-page-footer">— 第 1 頁，共 1 頁 —</div>
+                  </div>
+                </div>
+              `).join('');
+          const quoteWithSlots = this.ensureSignSlotsInHtml(rawQuote, 'quote');
+          const quotePaginated = A4PrintPaginator.paginateHtmlString(quoteWithSlots, 'profit');
+          parts.push(quotePaginated);
+        }
+
+        const legalSelected = selected.filter(d => d === 'design' || d === 'constr' || d === 'affidavit');
+        if (legalSelected.length > 0) {
+          const lCanvas = document.getElementById('legal-preview-canvas');
+          if (lCanvas && lCanvas.querySelectorAll('.a4-sheet').length > 0 && LegalManager.hasUserEdited && !LegalManager.isPreviewAll) {
+            LegalManager.syncEditedDomAndPageNumbers(false);
+          }
+          const p = LegalManager.getParams();
+          let legalRaw = '';
+          if (legalSelected.includes('design')) {
+            legalRaw += LegalManager.wrapDocGroupHtml('design_cover', LegalManager.getResolvedDocHtml('design_cover', p));
+            legalRaw += LegalManager.wrapDocGroupHtml('design_body', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('design_body', p), 'design'));
+          }
+          if (legalSelected.includes('constr')) {
+            legalRaw += LegalManager.wrapDocGroupHtml('constr_cover', LegalManager.getResolvedDocHtml('constr_cover', p));
+            legalRaw += LegalManager.wrapDocGroupHtml('constr_body', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('constr_body', p), 'constr'));
+          }
+          if (legalSelected.includes('affidavit')) {
+            legalRaw += LegalManager.wrapDocGroupHtml('affidavit', this.ensureSignSlotsInHtml(LegalManager.getResolvedDocHtml('affidavit', p), 'affidavit'));
+          }
+          const legalPaginated = A4PrintPaginator.paginateHtmlString(legalRaw, 'legal');
+          parts.push(legalPaginated);
+        }
+
+        const mergedCleanHtml = this.sanitizeSnapshotHtml(parts.join(''));
+        const tmp = document.createElement('div');
+        tmp.innerHTML = mergedCleanHtml;
+        const expectedSlots = [];
+        const seen = {};
+        tmp.querySelectorAll('.a4-sign-slot').forEach(el => {
+          const slotKey = el.getAttribute('data-slot-key') || '';
+          if (!slotKey || seen[slotKey]) return;
+          seen[slotKey] = true;
+          expectedSlots.push({
+            slotKey: slotKey,
+            role: el.getAttribute('data-sign-role') === 'partyB' ? 'partyB' : 'partyA',
+            docType: el.getAttribute('data-doc-type') || 'quote',
+            label: el.getAttribute('data-slot-label') || slotKey
+          });
+        });
+
+        return { snapshotHtml: mergedCleanHtml, expectedSlots };
+      },
+
+      renderLinkHistoryListHtml() {
+        const links = Array.isArray(StateStore.state.signLinks) ? StateStore.state.signLinks : [];
+        if (links.length === 0) {
+          return '<div style="font-size:0.86rem; color:var(--text-muted); padding:16px; border:1px dashed var(--line-light); text-align:center;">尚無已產生之簽署連結</div>';
+        }
+        return links.map((item, idx) => {
+          const docNames = (Array.isArray(item.docTypes) ? item.docTypes : []).map(dt => this.docTypeLabels[dt] || dt).join('、') || '文件';
+          const statusText = AudioManager.escapeHtml(item.status || '待簽署');
+          const safeUrl = AudioManager.escapeHtml(item.signUrl || '');
+          const timeText = item.lastSignedAt ? `最後簽署：${item.lastSignedAt}` : `建立時間：${item.createdAt || ''}`;
+          return `
+            <div class="sign-link-card">
+              <div class="sign-link-card-top">
+                <span class="sign-link-docs">${AudioManager.escapeHtml(docNames)}</span>
+                <span class="sign-status-badge">${statusText}</span>
+              </div>
+              <div class="sign-link-time">${AudioManager.escapeHtml(timeText)}</div>
+              <div class="sign-link-actions">
+                <button type="button" class="sign-icon-sq" onclick="CopyHelper.copy('${safeUrl}', this)" title="複製簽署網址" aria-label="複製簽署網址"><i data-lucide="copy"></i></button>
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="sign-icon-sq" style="text-decoration:none;" title="開啟簽署頁面" aria-label="開啟簽署頁面"><i data-lucide="external-link"></i></a>
+                <button type="button" class="sign-icon-sq" onclick="SignatureManager.refreshExistingLink(${idx}, this)" title="更新文件快照並保留既有簽名" aria-label="更新文件快照並保留既有簽名"><i data-lucide="refresh-cw"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      openLinkModal(defaultTypes) {
+        const pId = StateStore.get('activeProject');
+        if (!pId) {
+          Toast.show('請先選擇或新建專案', 'error');
+          return;
+        }
+        const defaults = Array.isArray(defaultTypes) && defaultTypes.length > 0 ? defaultTypes : this.lastModalDocTypes;
+        this.lastModalDocTypes = [...defaults];
+        const allTypes = ['quote', 'design', 'constr', 'affidavit'];
+
+        const bodyHtml = `
+          <div style="font-size:0.86rem; color:var(--text-secondary);">勾選本次要打包的文件後產生專屬簽署網址。</div>
+          <div class="row-modal-field">
+            <label class="row-modal-label">文件</label>
+            <div class="sign-check-grid">
+              ${allTypes.map(dt => `
+                <label class="sign-check-item">
+                  <input type="checkbox" class="js-sign-doc-chk" value="${dt}" ${defaults.includes(dt) ? 'checked' : ''}>
+                  <span>${this.docTypeLabels[dt]}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div id="sign-link-result-box" class="pdf-result-box"></div>
+          <hr class="row-modal-divider">
+          <div class="row-modal-field">
+            <label class="row-modal-label">紀錄</label>
+            <div id="sign-link-history-list" class="sign-link-list">${this.renderLinkHistoryListHtml()}</div>
+          </div>
+        `;
+        const footerHtml = `
+          <button type="button" class="sign-icon-sq" onclick="RowEditorModal.close()" title="關閉視窗" aria-label="關閉視窗"><i data-lucide="x"></i></button>
+          <button type="button" id="btn-create-sign-link" class="sign-icon-sq primary" onclick="SignatureManager.createLinkFromModal(this)" title="產生專屬簽署連結" aria-label="產生專屬簽署連結"><i data-lucide="link"></i></button>
+        `;
+
+        RowEditorModal.open({
+          title: '簽署連結',
+          bodyHtml: bodyHtml,
+          footerHtml: footerHtml
+        });
+      },
+
+      async createLinkFromModal(btn) {
+        const pId = StateStore.get('activeProject');
+        if (!pId) {
+          Toast.show('請先選擇或新建專案', 'error');
+          return;
+        }
+        const selected = Array.from(document.querySelectorAll('.js-sign-doc-chk:checked')).map(el => el.value);
+        if (selected.length === 0) {
+          Toast.show('請至少勾選一份文件', 'error');
+          return;
+        }
+
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<i data-lucide="loader" class="is-spinning"></i>';
+          RedrawIcons();
+        }
+        SaveStatus.setSaving('打包文件並產生專屬簽署網址...', 60);
+
+        try {
+          const { snapshotHtml, expectedSlots } = this.buildBundleSnapshot(selected);
+          const res = await ApiQueue.sendRequest('createSignLink', {
+            projectId: pId,
+            docTypes: selected,
+            snapshotHtml: snapshotHtml,
+            expectedSlots: expectedSlots,
+            ua: navigator.userAgent || ''
+          });
+          if (res && res.signUrl) {
+            if (!Array.isArray(StateStore.state.signLinks)) StateStore.state.signLinks = [];
+            StateStore.state.signLinks.unshift({
+              taskId: res.taskId,
+              token: res.token,
+              docTypes: res.docTypes || selected,
+              status: res.status || '待簽署',
+              signUrl: res.signUrl,
+              createdAt: res.createdAt || '',
+              lastSignedAt: ''
+            });
+            CopyHelper.renderResultBox('sign-link-result-box', res.signUrl);
+            const listEl = document.getElementById('sign-link-history-list');
+            if (listEl) listEl.innerHTML = this.renderLinkHistoryListHtml();
+            RedrawIcons();
+            SaveStatus.setSaved('已產生 GitHub 專屬簽署連結');
+            Toast.show('專屬簽署連結已產生，可直接複製傳送');
+          }
+        } catch (err) {
+          SaveStatus.setError('產生簽署連結失敗');
+          Toast.show('產生失敗: ' + (err.message || err), 'error');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+            RedrawIcons();
+          }
+        }
+      },
+
+      async refreshExistingLink(idx, btn) {
+        const pId = StateStore.get('activeProject');
+        const link = (StateStore.state.signLinks || [])[idx];
+        if (!pId || !link) return;
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<i data-lucide="loader" class="is-spinning"></i>';
+          RedrawIcons();
+        }
+        SaveStatus.setSaving('更新簽署連結快照中...', 65);
+        try {
+          const { snapshotHtml, expectedSlots } = this.buildBundleSnapshot(link.docTypes || []);
+          const res = await ApiQueue.sendRequest('refreshSignBundleSnapshot', {
+            projectId: pId,
+            taskId: link.taskId,
+            token: link.token,
+            docTypes: link.docTypes || [],
+            snapshotHtml: snapshotHtml,
+            expectedSlots: expectedSlots,
+            ua: navigator.userAgent || ''
+          });
+          if (res) {
+            link.status = res.status || link.status;
+            const listEl = document.getElementById('sign-link-history-list');
+            if (listEl) listEl.innerHTML = this.renderLinkHistoryListHtml();
+            RedrawIcons();
+            SaveStatus.setSaved('快照已更新並保留既有簽名');
+            Toast.show('已更新連結內文件快照，原有簽名完整保留');
+          }
+        } catch (err) {
+          SaveStatus.setError('更新快照失敗');
+          Toast.show('更新失敗: ' + (err.message || err), 'error');
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+            RedrawIcons();
+          }
+        }
+      }
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
-      Toast.init(); LegalManager.ensureBrandLogo(); SyncEngine.init(); ViewSwitcher.init(); AppMode.fetchAndInit(); LegalManager.renderStagesConfig(); RedrawIcons();
+      Toast.init(); LegalManager.ensureBrandLogo(); SyncEngine.init(); ViewSwitcher.init(); AppMode.fetchAndInit(); LegalManager.renderStagesConfig(); SignatureManager.initGlobalEvents(); RedrawIcons();
     });
   </script>
 </body>
