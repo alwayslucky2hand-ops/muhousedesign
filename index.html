@@ -2480,7 +2480,7 @@
           <div class="unified-sheet-header">
             <h3>報價資訊總表</h3>
             <div class="unified-sheet-actions">
-              <button type="button" class="btn btn-icon-only" onclick="SignatureManager.openLinkModal(['quote'])" title="產生簽署連結" aria-label="產生簽署連結"><i data-lucide="link"></i></button>
+              <button type="button" class="btn btn-icon-only" onclick="SignatureManager.openLinkModal(['quote'])" title="產生簽署連結" aria-label="產生簽署連結"><i data-lucide="signature"></i></button>
               <button type="button" class="btn btn-icon-only" onclick="QuoteManager.aiGenerateDraft(event)" title="智慧估價"><i data-lucide="sparkles"></i></button>
               <button type="button" class="btn btn-primary btn-icon-only" onclick="QuoteManager.addRowAndOpenModal()" title="新增報價項目"><i data-lucide="plus"></i></button>
               <button type="button" class="btn btn-icon-only" onclick="QuoteManager.saveAll(false)" title="儲存報價總表"><i data-lucide="save"></i></button>
@@ -2624,7 +2624,7 @@
                 <i data-lucide="layers"></i>
               </button>
               <button id="btn-profit-sign-link" class="btn btn-icon-only" style="border-color:var(--line-dark) !important;" onclick="SignatureManager.openLinkModal(['quote'])" title="產生簽署連結" aria-label="產生簽署連結">
-                <i data-lucide="link"></i>
+                <i data-lucide="signature"></i>
               </button>
               <button id="btn-profit-reset-edit" class="btn btn-icon-only" onclick="UIConfirm.bind(this, '還原?', () =&gt; ProfitManager.resetEditedPreview())" title="還原為系統自動計算版面">
                 <i data-lucide="rotate-ccw"></i>
@@ -2768,7 +2768,7 @@
                   <i data-lucide="layers"></i>
                 </button>
                 <button id="btn-legal-sign-link" class="btn btn-icon-only" style="border-color:var(--line-dark) !important;" onclick="SignatureManager.openLinkModal(['design', 'constr', 'affidavit'])" title="產生簽署連結" aria-label="產生簽署連結">
-                  <i data-lucide="link"></i>
+                  <i data-lucide="signature"></i>
                 </button>
                 <button id="btn-legal-reset-edit" class="btn btn-icon-only" onclick="UIConfirm.bind(this, '還原?', () =&gt; LegalManager.resetEditedDocs())" title="還原目前合約為系統預設範本">
                   <i data-lucide="rotate-ccw"></i>
@@ -9619,11 +9619,13 @@
           });
         });
 
-        if (res && res.url) {
-            prog.done();
-            SaveStatus.setSaved('報價已儲存並完成 PDF 匯出');
-            CopyHelper.renderResultBox('profit-pdf-result', res.url, res.downloadUrl || '');
-            const resultBox = document.getElementById('profit-pdf-result');
+        this.allPages = builtPages;
+        if (this.currentPageIdx >= this.allPages.length) {
+          this.currentPageIdx = 0;
+        }
+        this.showCurrentPage();
+        if (typeof SignatureManager !== 'undefined') SignatureManager.scheduleAutoSyncActiveLinks();
+      },
 
       async exportPDF() {
         const pId = StateStore.get('activeProject');
@@ -9667,7 +9669,7 @@
           if (res && res.url) {
             prog.done();
             SaveStatus.setSaved('報價已儲存並完成 PDF 匯出');
-            CopyHelper.renderResultBox('profit-pdf-result', res.url);
+            CopyHelper.renderResultBox('profit-pdf-result', res.url, res.downloadUrl || '');
             const resultBox = document.getElementById('profit-pdf-result');
             if (resultBox) {
               resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -12919,7 +12921,7 @@
         `;
         const footerHtml = `
           <button type="button" class="sign-icon-sq" onclick="RowEditorModal.close()" title="關閉視窗" aria-label="關閉視窗"><i data-lucide="x"></i></button>
-          <button type="button" id="btn-create-sign-link" class="sign-icon-sq primary" onclick="SignatureManager.createLinkFromModal(this)" title="產生專屬簽署連結" aria-label="產生專屬簽署連結"><i data-lucide="link"></i></button>
+          <button type="button" id="btn-create-sign-link" class="sign-icon-sq primary" onclick="SignatureManager.createLinkFromModal(this)" title="產生專屬簽署連結" aria-label="產生專屬簽署連結"><i data-lucide="signature"></i></button>
         `;
 
         RowEditorModal.open({
