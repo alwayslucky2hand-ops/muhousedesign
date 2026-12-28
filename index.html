@@ -2214,7 +2214,66 @@
     .is-spinning {
       animation: signSpin 0.9s linear infinite;
     }
-    
+
+    .drag-tab-item {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: box-shadow 0.12s ease, opacity 0.12s ease, border-color 0.2s ease;
+    }
+    .drag-tab-item[data-drag-fixed="1"] {
+      cursor: pointer;
+    }
+    .drag-tab-item:active {
+      cursor: grabbing;
+    }
+    .unified-row[data-drag-row="1"] {
+      cursor: grab;
+      -webkit-touch-callout: none;
+    }
+    .unified-row[data-drag-row="1"]:active {
+      cursor: grabbing;
+    }
+    .is-dragging-source {
+      opacity: 0.35 !important;
+      background-color: #F5F5F5 !important;
+    }
+    .drag-tab-item.is-drop-before {
+      box-shadow: inset 3px 0 0 #111111 !important;
+    }
+    .drag-tab-item.is-drop-after {
+      box-shadow: inset -3px 0 0 #111111 !important;
+    }
+    tr.is-drop-before td {
+      box-shadow: inset 0 3px 0 #111111 !important;
+    }
+    tr.is-drop-after td {
+      box-shadow: inset 0 -3px 0 #111111 !important;
+    }
+    .drag-sort-ghost {
+      position: fixed;
+      z-index: 10150;
+      pointer-events: none;
+      background: #FFFFFF;
+      color: #111111;
+      border: 1px solid #111111;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      max-width: min(320px, calc(100vw - 32px));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transform: translate(-50%, -50%);
+      opacity: 0.96;
+    }
+    body.is-drag-sorting,
+    body.is-drag-sorting * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
   </style>
 </head>
 <body>
@@ -3238,6 +3297,10 @@
         
         if (Date.now() - this.lastLocalInputAt < 2500) return;
         if (Object.keys(Debouncer.timers || {}).length > 0) return;
+        if (typeof DragSortManager !== 'undefined' && DragSortManager.state) return;
+        if ((typeof DesignManager !== 'undefined' && DesignManager.isSavingOrder) ||
+            (typeof CostManager !== 'undefined' && CostManager.isSavingOrder) ||
+            (typeof QuoteManager !== 'undefined' && QuoteManager.isSavingOrder)) return;
 
         try {
           const res = await ApiQueue.sendRequest('checkSyncRevision', { projectId: pId });
@@ -3285,6 +3348,8 @@
           }));
           StateStore.state.interviewRecords = res.interviewRecords || [];
 
+          if (typeof CostManager !== 'undefined') CostManager.categoryOrder = [];
+          if (typeof QuoteManager !== 'undefined') QuoteManager.categoryOrder = [];
           AudioManager.renderHistoryAccordion();
           DesignManager.renderRecordsList();
           DesignManager.renderMaterialsTable();
@@ -3472,6 +3537,297 @@
 
     const AxisScrollLock = {
       init() {}
+    };
+
+    
+    const DragSortManager = {
+      globalBound: false,
+      state: null,
+      longPressTimer: null,
+      suppressClickUntil: 0,
+      scrollRaf: null,
+
+      initGlobal() {
+        if (this.globalBound) return;
+        this.globalBound = true;
+        document.addEventListener('pointermove', (e) => this.onPointerMove(e), { passive: false });
+        document.addEventListener('pointerup', (e) => this.onPointerUp(e));
+        document.addEventListener('pointercancel', () => this.cancelDrag());
+        document.addEventListener('touchmove', (e) => {
+          if (this.state && this.state.active && e.cancelable) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+        window.addEventListener('blur', () => this.cancelDrag());
+        document.addEventListener('click', (e) => {
+          if (Date.now() < this.suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
+      },
+
+      bindTabs(container, opts) {
+        if (!container) return;
+        this.initGlobal();
+        container._dragSortCfg = {
+          mode: 'tab',
+          container: container,
+          scrollEl: container,
+          itemSelector: '[data-drag-tab]',
+          onReorder: opts.onReorder
+        };
+        if (!container._dragSortBound) {
+          container._dragSortBound = true;
+          container.addEventListener('pointerdown', (e) => this.onPointerDown(e, container));
+        }
+      },
+
+      bindRows(tbody, opts) {
+        if (!tbody) return;
+        this.initGlobal();
+        const scrollEl = tbody.closest('.material-table-wrapper') || tbody.parentElement;
+        tbody._dragSortCfg = {
+          mode: 'row',
+          container: tbody,
+          scrollEl: scrollEl,
+          itemSelector: 'tr[data-drag-row="1"]',
+          canDrop: opts.canDrop || (() => true),
+          onRejectDrop: opts.onRejectDrop || null,
+          onReorder: opts.onReorder
+        };
+        if (!tbody._dragSortBound) {
+          tbody._dragSortBound = true;
+          tbody.addEventListener('pointerdown', (e) => this.onPointerDown(e, tbody));
+        }
+      },
+
+      onPointerDown(e, container) {
+        const cfg = container._dragSortCfg;
+        if (!cfg) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (cfg.mode === 'row' && e.target.closest('button, a, input, select, textarea, .row-icon-btn')) return;
+
+        const itemEl = e.target.closest(cfg.itemSelector);
+        if (!itemEl || !container.contains(itemEl)) return;
+        if (itemEl.getAttribute('data-drag-fixed') === '1') return;
+
+        this.cancelDrag();
+        const isTouch = (e.pointerType === 'touch' || e.pointerType === 'pen');
+        this.state = {
+          cfg: cfg,
+          srcEl: itemEl,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
+          active: false,
+          dropTarget: null,
+          placeAfter: false,
+          rejected: false,
+          ghostEl: null
+        };
+
+        if (isTouch) {
+          this.longPressTimer = setTimeout(() => {
+            this.longPressTimer = null;
+            if (this.state && !this.state.active) {
+              this.activateDrag();
+            }
+          }, 260);
+        }
+      },
+
+      getGhostLabel(cfg, el) {
+        if (cfg.mode === 'tab') {
+          return (el.textContent || '').trim().slice(0, 24) || '工種頁籤';
+        }
+        const cells = Array.from(el.querySelectorAll('td'));
+        const summary = cells.slice(1, 4).map(c => (c.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join('｜');
+        return summary.slice(0, 32) || '明細列';
+      },
+
+      activateDrag() {
+        const st = this.state;
+        if (!st || st.active) return;
+        st.active = true;
+        st.srcEl.classList.add('is-dragging-source');
+        document.body.classList.add('is-drag-sorting');
+        try {
+          if (navigator.vibrate) navigator.vibrate(15);
+        } catch (err) {}
+
+        const ghost = document.createElement('div');
+        ghost.className = 'drag-sort-ghost';
+        ghost.textContent = this.getGhostLabel(st.cfg, st.srcEl);
+        ghost.style.left = st.lastX + 'px';
+        ghost.style.top = st.lastY + 'px';
+        document.body.appendChild(ghost);
+        st.ghostEl = ghost;
+
+        this.updateDropTarget(st.lastX, st.lastY);
+        this.startAutoScroll();
+      },
+
+      onPointerMove(e) {
+        const st = this.state;
+        if (!st || e.pointerId !== st.pointerId) return;
+        st.lastX = e.clientX;
+        st.lastY = e.clientY;
+        const dist = Math.hypot(e.clientX - st.startX, e.clientY - st.startY);
+
+        if (!st.active) {
+          if (this.longPressTimer) {
+            if (dist > 8) this.cancelDrag();
+            return;
+          }
+          if (dist > 6) {
+            this.activateDrag();
+          } else {
+            return;
+          }
+        }
+
+        if (e.cancelable) e.preventDefault();
+        if (st.ghostEl) {
+          st.ghostEl.style.left = e.clientX + 'px';
+          st.ghostEl.style.top = e.clientY + 'px';
+        }
+        this.updateDropTarget(e.clientX, e.clientY);
+      },
+
+      clearIndicators() {
+        document.querySelectorAll('.is-drop-before, .is-drop-after').forEach(el => {
+          el.classList.remove('is-drop-before', 'is-drop-after');
+        });
+      },
+
+      updateDropTarget(x, y) {
+        const st = this.state;
+        if (!st || !st.active) return;
+        this.clearIndicators();
+        st.dropTarget = null;
+        st.rejected = false;
+
+        const candidates = Array.from(st.cfg.container.querySelectorAll(st.cfg.itemSelector))
+          .filter(el => el.getAttribute('data-drag-fixed') !== '1');
+        if (candidates.length === 0) return;
+
+        let best = null;
+        let bestDist = Infinity;
+        for (let i = 0; i < candidates.length; i++) {
+          const el = candidates[i];
+          const rect = el.getBoundingClientRect();
+          if (st.cfg.mode === 'tab') {
+            if (x >= rect.left && x <= rect.right && y >= rect.top - 24 && y <= rect.bottom + 24) {
+              best = el;
+              break;
+            }
+            const cx = (rect.left + rect.right) / 2;
+            const d = Math.abs(x - cx);
+            if (d < bestDist) {
+              bestDist = d;
+              best = el;
+            }
+          } else {
+            if (y >= rect.top && y <= rect.bottom) {
+              best = el;
+              break;
+            }
+            const cy = (rect.top + rect.bottom) / 2;
+            const d = Math.abs(y - cy);
+            if (d < bestDist) {
+              bestDist = d;
+              best = el;
+            }
+          }
+        }
+
+        if (!best || best === st.srcEl) return;
+        if (st.cfg.mode === 'row' && typeof st.cfg.canDrop === 'function' && !st.cfg.canDrop(st.srcEl, best)) {
+          st.rejected = true;
+          return;
+        }
+
+        const rect = best.getBoundingClientRect();
+        const placeAfter = st.cfg.mode === 'tab'
+          ? x > (rect.left + rect.width / 2)
+          : y > (rect.top + rect.height / 2);
+
+        st.dropTarget = best;
+        st.placeAfter = placeAfter;
+        best.classList.add(placeAfter ? 'is-drop-after' : 'is-drop-before');
+      },
+
+      startAutoScroll() {
+        if (this.scrollRaf) cancelAnimationFrame(this.scrollRaf);
+        const step = () => {
+          const st = this.state;
+          if (!st || !st.active) return;
+          const sc = st.cfg.scrollEl;
+          if (sc) {
+            const rect = sc.getBoundingClientRect();
+            if (st.cfg.mode === 'tab') {
+              const edge = 42;
+              if (st.lastX < rect.left + edge) sc.scrollLeft -= 8;
+              else if (st.lastX > rect.right - edge) sc.scrollLeft += 8;
+            } else {
+              const edge = 48;
+              if (st.lastY < rect.top + edge) sc.scrollTop -= 8;
+              else if (st.lastY > rect.bottom - edge) sc.scrollTop += 8;
+              if (st.lastY < 60) window.scrollBy(0, -10);
+              else if (st.lastY > window.innerHeight - 60) window.scrollBy(0, 10);
+            }
+          }
+          this.scrollRaf = requestAnimationFrame(step);
+        };
+        this.scrollRaf = requestAnimationFrame(step);
+      },
+
+      onPointerUp(e) {
+        const st = this.state;
+        if (!st || e.pointerId !== st.pointerId) return;
+        if (this.longPressTimer) {
+          clearTimeout(this.longPressTimer);
+          this.longPressTimer = null;
+        }
+        if (st.active) {
+          this.suppressClickUntil = Date.now() + 280;
+          const { cfg, srcEl, dropTarget, placeAfter, rejected } = st;
+          this.cleanupVisuals(st);
+          this.state = null;
+          if (rejected && typeof cfg.onRejectDrop === 'function') {
+            cfg.onRejectDrop();
+          } else if (dropTarget && dropTarget !== srcEl && typeof cfg.onReorder === 'function') {
+            cfg.onReorder(srcEl, dropTarget, placeAfter);
+          }
+          return;
+        }
+        this.state = null;
+      },
+
+      cleanupVisuals(st) {
+        if (this.scrollRaf) {
+          cancelAnimationFrame(this.scrollRaf);
+          this.scrollRaf = null;
+        }
+        this.clearIndicators();
+        if (st && st.srcEl) st.srcEl.classList.remove('is-dragging-source');
+        if (st && st.ghostEl) st.ghostEl.remove();
+        document.body.classList.remove('is-drag-sorting');
+      },
+
+      cancelDrag() {
+        if (this.longPressTimer) {
+          clearTimeout(this.longPressTimer);
+          this.longPressTimer = null;
+        }
+        if (this.state) {
+          this.cleanupVisuals(this.state);
+          this.state = null;
+        }
+      }
     };
 
     
@@ -5568,6 +5924,16 @@
         try {
           const res = await ApiQueue.sendRequest('saveInterviewRecordsData', { projectId: projectId, record: record });
           if (res && res.rowId) StateStore.state.interviewRecords[idx]._rowId = res.rowId;
+          
+          try {
+            const cKey = 'muhouse_proj_cache_' + projectId;
+            const cRaw = localStorage.getItem(cKey);
+            if (cRaw) {
+              const cObj = JSON.parse(cRaw);
+              cObj.interviewRecords = StateStore.state.interviewRecords;
+              localStorage.setItem(cKey, JSON.stringify(cObj));
+            }
+          } catch (e) {}
           SaveStatus.setSaved('選材清單已自動儲存');
         } catch (err) {
           SaveStatus.setError('選材自動儲存失敗');
@@ -5639,6 +6005,53 @@
 
       renderRecordsList() {},
 
+      isSavingOrder: false,
+      queuedOrderRecIdxs: [],
+
+      flushSaveOrder(recIdxs) {
+        const list = Array.isArray(recIdxs) ? recIdxs : [];
+        list.forEach(idx => {
+          if (typeof idx === 'number' && !this.queuedOrderRecIdxs.includes(idx)) {
+            this.queuedOrderRecIdxs.push(idx);
+          }
+        });
+        if (this.isSavingOrder) return;
+        this.runOrderSaveQueue();
+      },
+
+      async runOrderSaveQueue() {
+        this.isSavingOrder = true;
+        try {
+          while (this.queuedOrderRecIdxs.length > 0) {
+            const rIdx = this.queuedOrderRecIdxs.shift();
+            await this.silentSaveRecord(rIdx);
+          }
+        } finally {
+          this.isSavingOrder = false;
+        }
+      },
+
+      reorderFlatMaterial(srcFlatIdx, dstFlatIdx, placeAfter) {
+        const flat = this.getAllFlatMaterials();
+        const src = flat[srcFlatIdx];
+        const dst = flat[dstFlatIdx];
+        if (!src || !dst || srcFlatIdx === dstFlatIdx) return;
+
+        const [moved] = src.rec.materials.splice(src.mIdx, 1);
+        let targetIdx = dst.mIdx;
+        if (src.rIdx === dst.rIdx && src.mIdx < dst.mIdx) {
+          targetIdx -= 1;
+        }
+        const insertIdx = placeAfter ? targetIdx + 1 : targetIdx;
+        dst.rec.materials.splice(insertIdx, 0, moved);
+
+        SyncEngine.markInput();
+        this.renderMaterialsTable();
+        const touched = src.rIdx === dst.rIdx ? [src.rIdx] : [src.rIdx, dst.rIdx];
+        this.flushSaveOrder(touched);
+        Toast.show('已更新選材順序並即時同步試算表');
+      },
+
       renderMaterialsTable() {
         const tbody = document.getElementById('design-materials-tbody');
         const titleEl = document.getElementById('current-record-title');
@@ -5660,7 +6073,7 @@
           totalSum += subtotal;
 
           return `
-            <tr class="unified-row" onclick="DesignManager.openRowModal(${idx})">
+            <tr class="unified-row" data-drag-row="1" data-orig-idx="${idx}" onclick="DesignManager.openRowModal(${idx})">
               <td style="color:var(--text-muted); font-family:'Inter',sans-serif;">${idx + 1}</td>
               <td><div class="cell-clamp-title">${AudioManager.escapeHtml(m.space || '未填')}</div></td>
               <td><div class="cell-clamp-title">${AudioManager.escapeHtml(m.zone || m.name || '點擊編輯')}</div></td>
@@ -5677,6 +6090,15 @@
 
         html += `<tr><td colspan="5" style="text-align:right; font-weight:700;">選材參考總計：</td><td colspan="2" style="font-family:'Inter',sans-serif; font-weight:700; font-size:1.05rem;">$${totalSum.toLocaleString()}</td></tr>`;
         tbody.innerHTML = html;
+        DragSortManager.bindRows(tbody, {
+          onReorder: (srcEl, dstEl, placeAfter) => {
+            this.reorderFlatMaterial(
+              Number(srcEl.getAttribute('data-orig-idx')),
+              Number(dstEl.getAttribute('data-orig-idx')),
+              placeAfter
+            );
+          }
+        });
         RedrawIcons();
       }
     };
@@ -5684,6 +6106,9 @@
     const CostManager = {
       editingCostIdx: -1,
       activeCategoryTab: 'ALL',
+      categoryOrder: [],
+      isSavingOrder: false,
+      queuedOrderSave: false,
 
       init() {
         if (!StateStore.state.contractorInquiries) StateStore.state.contractorInquiries = [];
@@ -5692,24 +6117,99 @@
         this.renderCostTable();
       },
 
+      getOrderedCategories(rawCats) {
+        const unique = [];
+        (rawCats || []).forEach(c => {
+          const clean = String(c || '').trim() || '綜合工程';
+          if (!unique.includes(clean)) unique.push(clean);
+        });
+        const merged = [];
+        (this.categoryOrder || []).forEach(c => {
+          if (unique.includes(c) && !merged.includes(c)) merged.push(c);
+        });
+        unique.forEach(c => {
+          if (!merged.includes(c)) merged.push(c);
+        });
+        this.categoryOrder = merged;
+        return merged;
+      },
+
       groupItemsByCategory() {
         const items = StateStore.state.contractorOcrItems || [];
         if (items.length <= 1) return;
-        const catOrder = [];
-        items.forEach(it => {
-          const c = String(it.category || '').trim() || '綜合工程';
-          if (!catOrder.includes(c)) catOrder.push(c);
+        const catOrder = this.getOrderedCategories(items.map(it => it.category));
+        const indexed = items.map((item, idx) => ({ item, idx }));
+        indexed.sort((a, b) => {
+          const ca = String(a.item.category || '').trim() || '綜合工程';
+          const cb = String(b.item.category || '').trim() || '綜合工程';
+          const diff = catOrder.indexOf(ca) - catOrder.indexOf(cb);
+          return diff !== 0 ? diff : (a.idx - b.idx);
         });
-        items.sort((a, b) => {
-          const ca = String(a.category || '').trim() || '綜合工程';
-          const cb = String(b.category || '').trim() || '綜合工程';
-          return catOrder.indexOf(ca) - catOrder.indexOf(cb);
-        });
+        items.splice(0, items.length, ...indexed.map(x => x.item));
       },
 
       switchCategoryTab(cat) {
         this.activeCategoryTab = cat || 'ALL';
         this.renderCostTable();
+      },
+
+      flushSaveOrder() {
+        if (Debouncer.timers['saveCost']) {
+          clearTimeout(Debouncer.timers['saveCost']);
+          delete Debouncer.timers['saveCost'];
+        }
+        delete Debouncer.callbacks['saveCost'];
+        if (this.isSavingOrder) {
+          this.queuedOrderSave = true;
+          return;
+        }
+        this.isSavingOrder = true;
+        (async () => {
+          try {
+            do {
+              this.queuedOrderSave = false;
+              await this.saveAllCosts(true);
+            } while (this.queuedOrderSave);
+          } finally {
+            this.isSavingOrder = false;
+          }
+        })();
+      },
+
+      reorderCategories(srcCat, dstCat, placeAfter) {
+        const items = StateStore.state.contractorOcrItems || [];
+        const cats = this.getOrderedCategories(items.map(it => it.category));
+        const srcIdx = cats.indexOf(srcCat);
+        let dstIdx = cats.indexOf(dstCat);
+        if (srcIdx === -1 || dstIdx === -1 || srcIdx === dstIdx) return;
+
+        const [moved] = cats.splice(srcIdx, 1);
+        if (srcIdx < dstIdx) dstIdx -= 1;
+        const insertIdx = placeAfter ? dstIdx + 1 : dstIdx;
+        cats.splice(insertIdx, 0, moved);
+        this.categoryOrder = cats;
+
+        SyncEngine.markInput();
+        this.groupItemsByCategory();
+        this.renderCostTable();
+        this.flushSaveOrder();
+        Toast.show('已更新成本工種順序並即時同步試算表');
+      },
+
+      reorderRow(srcOrigIdx, dstOrigIdx, placeAfter) {
+        const items = StateStore.state.contractorOcrItems || [];
+        if (srcOrigIdx < 0 || srcOrigIdx >= items.length || dstOrigIdx < 0 || dstOrigIdx >= items.length || srcOrigIdx === dstOrigIdx) return;
+
+        const [moved] = items.splice(srcOrigIdx, 1);
+        let targetIdx = dstOrigIdx;
+        if (srcOrigIdx < dstOrigIdx) targetIdx -= 1;
+        const insertIdx = placeAfter ? targetIdx + 1 : targetIdx;
+        items.splice(insertIdx, 0, moved);
+
+        SyncEngine.markInput();
+        this.renderCostTable();
+        this.flushSaveOrder();
+        Toast.show('已更新成本明細順序並即時同步試算表');
       },
 
       getBlueprintList(record) {
@@ -6420,6 +6920,16 @@
         SaveStatus.setSaving('儲存成本清單...', 60);
         try {
           await ApiQueue.sendRequest('saveContractorCosts', { projectId: pId, items: StateStore.state.contractorOcrItems });
+          
+          try {
+            const cKey = 'muhouse_proj_cache_' + pId;
+            const cRaw = localStorage.getItem(cKey);
+            if (cRaw) {
+              const cObj = JSON.parse(cRaw);
+              cObj.costs = StateStore.state.contractorOcrItems;
+              localStorage.setItem(cKey, JSON.stringify(cObj));
+            }
+          } catch (e) {}
           ProfitManager.renderPreview();
           await ProfitManager.syncProfitToSheet(true);
           SaveStatus.setSaved('成本清單與毛利已同步');
@@ -6440,12 +6950,7 @@
         if (!tbody) return;
         this.groupItemsByCategory();
         const items = StateStore.state.contractorOcrItems || [];
-
-        const cats = [];
-        items.forEach(it => {
-          const c = String(it.category || '').trim() || '綜合工程';
-          if (!cats.includes(c)) cats.push(c);
-        });
+        const cats = this.getOrderedCategories(items.map(it => it.category));
 
         if (this.activeCategoryTab !== 'ALL' && !cats.includes(this.activeCategoryTab)) {
           this.activeCategoryTab = 'ALL';
@@ -6461,8 +6966,18 @@
             tabsNav.innerHTML = allKeys.map(k => {
               const label = k === 'ALL' ? `全部 (${items.length})` : `${k} (${items.filter(x => (String(x.category || '').trim() || '綜合工程') === k).length})`;
               const isAct = this.activeCategoryTab === k;
-              return `<button type="button" class="pill ${isAct ? 'active' : ''}" style="white-space:nowrap; flex-shrink:0; font-size:0.84rem;" onclick="CostManager.switchCategoryTab('${AudioManager.escapeHtml(k)}')">${AudioManager.escapeHtml(label)}</button>`;
+              const fixedAttr = k === 'ALL' ? 'data-drag-fixed="1"' : '';
+              return `<button type="button" class="pill drag-tab-item ${isAct ? 'active' : ''}" data-drag-tab="${AudioManager.escapeHtml(k)}" ${fixedAttr} style="white-space:nowrap; flex-shrink:0; font-size:0.84rem;" onclick="CostManager.switchCategoryTab('${AudioManager.escapeHtml(k)}')">${AudioManager.escapeHtml(label)}</button>`;
             }).join('');
+            DragSortManager.bindTabs(tabsNav, {
+              onReorder: (srcEl, dstEl, placeAfter) => {
+                this.reorderCategories(
+                  srcEl.getAttribute('data-drag-tab'),
+                  dstEl.getAttribute('data-drag-tab'),
+                  placeAfter
+                );
+              }
+            });
           }
         }
 
@@ -6489,7 +7004,7 @@
         let html = visibleRows.map((row, displayIdx) => {
           const { m, origIdx, catName, qty, price, subtotal } = row;
           return `
-            <tr class="unified-row" onclick="CostManager.openRowModal(${origIdx})">
+            <tr class="unified-row" data-drag-row="1" data-orig-idx="${origIdx}" data-row-cat="${AudioManager.escapeHtml(catName)}" onclick="CostManager.openRowModal(${origIdx})">
               <td style="color:var(--text-muted); font-family:'Inter',sans-serif;">${displayIdx + 1}</td>
               <td><div class="cell-clamp-title">${AudioManager.escapeHtml(catName)}</div></td>
               <td><div class="cell-clamp-title">${AudioManager.escapeHtml(m.contractorName || '-')}</div></td>
@@ -6511,6 +7026,17 @@
         const showAmt = this.activeCategoryTab === 'ALL' ? grandTotal : filteredTotal;
         html += `<tr><td colspan="5" style="text-align:right; font-weight:700;">${AudioManager.escapeHtml(totalLabel)}</td><td colspan="2" style="font-family:'Inter',sans-serif; font-weight:700; font-size:1.05rem;">$${showAmt.toLocaleString()}</td></tr>`;
         tbody.innerHTML = html;
+        DragSortManager.bindRows(tbody, {
+          canDrop: (srcEl, dstEl) => srcEl.getAttribute('data-row-cat') === dstEl.getAttribute('data-row-cat'),
+          onRejectDrop: () => Toast.show('請於同工種內拖曳列順序，或拖曳上方頁籤調整工種順序'),
+          onReorder: (srcEl, dstEl, placeAfter) => {
+            this.reorderRow(
+              Number(srcEl.getAttribute('data-orig-idx')),
+              Number(dstEl.getAttribute('data-orig-idx')),
+              placeAfter
+            );
+          }
+        });
         RedrawIcons();
       }
     };
@@ -8171,6 +8697,9 @@
       categories: ['保護工程', '拆除工程', '水電工程', '木作工程', '系統櫃工程', '油漆工程', '清潔工程', '清運工程'],
       editingQuoteIdx: -1,
       activeCategoryTab: 'ALL',
+      categoryOrder: [],
+      isSavingOrder: false,
+      queuedOrderSave: false,
 
       init() {
         if (!StateStore.state.quotationDraftItems) StateStore.state.quotationDraftItems = [];
@@ -8179,24 +8708,120 @@
         this.renderTable();
       },
 
+      getOrderedCategories(rawCats) {
+        const unique = [];
+        (rawCats || []).forEach(c => {
+          const clean = String(c || '').trim() || '綜合工程';
+          if (!unique.includes(clean)) unique.push(clean);
+        });
+        const merged = [];
+        (this.categoryOrder || []).forEach(c => {
+          if (unique.includes(c) && !merged.includes(c)) merged.push(c);
+        });
+        unique.forEach(c => {
+          if (!merged.includes(c)) merged.push(c);
+        });
+        this.categoryOrder = merged;
+        return merged;
+      },
+
       groupItemsByCategory() {
         const items = StateStore.state.quotationTableItems || [];
         if (items.length <= 1) return;
-        const catOrder = [];
-        items.forEach(it => {
-          const c = String(it.category || '').trim() || '綜合工程';
-          if (!catOrder.includes(c)) catOrder.push(c);
+        const catOrder = this.getOrderedCategories(items.map(it => it.category));
+        const indexed = items.map((item, idx) => ({ item, idx }));
+        indexed.sort((a, b) => {
+          const ca = String(a.item.category || '').trim() || '綜合工程';
+          const cb = String(b.item.category || '').trim() || '綜合工程';
+          const diff = catOrder.indexOf(ca) - catOrder.indexOf(cb);
+          return diff !== 0 ? diff : (a.idx - b.idx);
         });
-        items.sort((a, b) => {
-          const ca = String(a.category || '').trim() || '綜合工程';
-          const cb = String(b.category || '').trim() || '綜合工程';
-          return catOrder.indexOf(ca) - catOrder.indexOf(cb);
-        });
+        items.splice(0, items.length, ...indexed.map(x => x.item));
       },
 
       switchCategoryTab(cat) {
         this.activeCategoryTab = cat || 'ALL';
         this.renderTable();
+      },
+
+      flushSaveOrder() {
+        if (Debouncer.timers['saveQuoteTable']) {
+          clearTimeout(Debouncer.timers['saveQuoteTable']);
+          delete Debouncer.timers['saveQuoteTable'];
+        }
+        delete Debouncer.callbacks['saveQuoteTable'];
+        if (this.isSavingOrder) {
+          this.queuedOrderSave = true;
+          return;
+        }
+        this.isSavingOrder = true;
+        (async () => {
+          try {
+            do {
+              this.queuedOrderSave = false;
+              await this.saveAll(true);
+            } while (this.queuedOrderSave);
+          } finally {
+            this.isSavingOrder = false;
+          }
+        })();
+      },
+
+      reorderCategories(srcCat, dstCat, placeAfter) {
+        const items = StateStore.state.quotationTableItems || [];
+        const cats = this.getOrderedCategories(items.map(it => it.category));
+        const srcIdx = cats.indexOf(srcCat);
+        let dstIdx = cats.indexOf(dstCat);
+        if (srcIdx === -1 || dstIdx === -1 || srcIdx === dstIdx) return;
+
+        
+        const prevProfitTab = (typeof ProfitManager !== 'undefined' && !ProfitManager.isPreviewAll && ProfitManager.allPages && ProfitManager.allPages[ProfitManager.currentPageIdx])
+          ? ProfitManager.allPages[ProfitManager.currentPageIdx].tabKey
+          : '';
+
+        const [moved] = cats.splice(srcIdx, 1);
+        if (srcIdx < dstIdx) dstIdx -= 1;
+        const insertIdx = placeAfter ? dstIdx + 1 : dstIdx;
+        cats.splice(insertIdx, 0, moved);
+        this.categoryOrder = cats;
+
+        SyncEngine.markInput();
+        this.groupItemsByCategory();
+        if (typeof ProfitManager !== 'undefined' && typeof ProfitManager.syncCategoryOrderOnSnapshots === 'function') {
+          ProfitManager.syncCategoryOrderOnSnapshots(cats);
+        }
+        this.renderTable();
+        if (prevProfitTab && typeof ProfitManager !== 'undefined') {
+          const nextIdx = (ProfitManager.allPages || []).findIndex(p => p.tabKey === prevProfitTab);
+          if (nextIdx !== -1 && nextIdx !== ProfitManager.currentPageIdx) {
+            ProfitManager.currentPageIdx = nextIdx;
+            ProfitManager.showCurrentPage();
+          }
+        }
+        this.flushSaveOrder();
+        if (typeof SignatureManager !== 'undefined') SignatureManager.scheduleAutoSyncActiveLinks();
+        Toast.show('已更新報價與 PDF 工種順序並即時同步試算表');
+      },
+
+      reorderRow(srcOrigIdx, dstOrigIdx, placeAfter) {
+        const items = StateStore.state.quotationTableItems || [];
+        if (srcOrigIdx < 0 || srcOrigIdx >= items.length || dstOrigIdx < 0 || dstOrigIdx >= items.length || srcOrigIdx === dstOrigIdx) return;
+
+        const movedCat = String(items[srcOrigIdx].category || '').trim() || '綜合工程';
+        const [moved] = items.splice(srcOrigIdx, 1);
+        let targetIdx = dstOrigIdx;
+        if (srcOrigIdx < dstOrigIdx) targetIdx -= 1;
+        const insertIdx = placeAfter ? targetIdx + 1 : targetIdx;
+        items.splice(insertIdx, 0, moved);
+
+        SyncEngine.markInput();
+        if (typeof ProfitManager !== 'undefined' && typeof ProfitManager.invalidateCategorySnapshot === 'function') {
+          ProfitManager.invalidateCategorySnapshot(movedCat);
+        }
+        this.renderTable();
+        this.flushSaveOrder();
+        if (typeof SignatureManager !== 'undefined') SignatureManager.scheduleAutoSyncActiveLinks();
+        Toast.show('已更新報價明細順序並即時同步試算表');
       },
 
       addRowAndOpenModal() {
@@ -8682,7 +9307,30 @@
         }
         SaveStatus.setSaving('儲存報價總表中...', 65);
         try {
-          await ApiQueue.sendRequest('saveQuotationItems', { projectId: pId, items: StateStore.state.quotationTableItems || [] });
+          const curItems = StateStore.state.quotationTableItems || [];
+          await ApiQueue.sendRequest('saveQuotationItems', { projectId: pId, items: curItems });
+          try {
+            const cKey = 'muhouse_proj_cache_' + pId;
+            const cRaw = localStorage.getItem(cKey);
+            if (cRaw) {
+              const cObj = JSON.parse(cRaw);
+              cObj.quotations = curItems.map((q, idx) => ({
+                category: q.category || '木作工程',
+                spaceName: q.spaceName || '',
+                itemNo: idx + 1,
+                nameAndSpec: q.itemName || '',
+                dimensions: q.dimensions || '',
+                styleTag: q.styleTag || '',
+                quantity: Number(q.quantity) || 0,
+                unit: q.unit || '式',
+                unitPrice: Number(q.unitPrice) || 0,
+                subtotal: Number(q.subtotal) || 0,
+                remarks: q.remarks || '',
+                images: Array.isArray(q.images) ? q.images.filter(u => typeof u === 'string' && !u.startsWith('data:')) : []
+              }));
+              localStorage.setItem(cKey, JSON.stringify(cObj));
+            }
+          } catch (e) {}
           ProfitManager.renderPreview();
           await ProfitManager.syncProfitToSheet(true);
           SaveStatus.setSaved('報價單與毛利已同步');
@@ -8704,11 +9352,7 @@
         this.groupItemsByCategory();
         const items = StateStore.state.quotationTableItems || [];
 
-        const cats = [];
-        items.forEach(it => {
-          const c = String(it.category || '').trim() || '綜合工程';
-          if (!cats.includes(c)) cats.push(c);
-        });
+        const cats = this.getOrderedCategories(items.map(it => it.category));
 
         if (this.activeCategoryTab !== 'ALL' && !cats.includes(this.activeCategoryTab)) {
           this.activeCategoryTab = 'ALL';
@@ -8724,8 +9368,18 @@
             tabsNav.innerHTML = allKeys.map(k => {
               const label = k === 'ALL' ? `全部 (${items.length})` : `${k} (${items.filter(x => (String(x.category || '').trim() || '綜合工程') === k).length})`;
               const isAct = this.activeCategoryTab === k;
-              return `<button type="button" class="pill ${isAct ? 'active' : ''}" style="white-space:nowrap; flex-shrink:0; font-size:0.84rem;" onclick="QuoteManager.switchCategoryTab('${AudioManager.escapeHtml(k)}')">${AudioManager.escapeHtml(label)}</button>`;
+              const fixedAttr = k === 'ALL' ? 'data-drag-fixed="1"' : '';
+              return `<button type="button" class="pill drag-tab-item ${isAct ? 'active' : ''}" data-drag-tab="${AudioManager.escapeHtml(k)}" ${fixedAttr} style="white-space:nowrap; flex-shrink:0; font-size:0.84rem;" onclick="QuoteManager.switchCategoryTab('${AudioManager.escapeHtml(k)}')">${AudioManager.escapeHtml(label)}</button>`;
             }).join('');
+            DragSortManager.bindTabs(tabsNav, {
+              onReorder: (srcEl, dstEl, placeAfter) => {
+                this.reorderCategories(
+                  srcEl.getAttribute('data-drag-tab'),
+                  dstEl.getAttribute('data-drag-tab'),
+                  placeAfter
+                );
+              }
+            });
           }
         }
 
@@ -8758,7 +9412,7 @@
           const subMeta = [m.styleTag, m.remarks, imgs.length > 0 ? `${imgs.length}張圖` : ''].filter(Boolean).join('｜');
 
           return `
-            <tr class="unified-row" onclick="QuoteManager.openRowModal(${origIdx})">
+            <tr class="unified-row" data-drag-row="1" data-orig-idx="${origIdx}" data-row-cat="${AudioManager.escapeHtml(catName)}" onclick="QuoteManager.openRowModal(${origIdx})">
               <td style="color:var(--text-muted); font-family:'Inter',sans-serif;">${displayIdx + 1}</td>
               <td>
                 <div class="cell-clamp-title">${AudioManager.escapeHtml(m.spaceName || '全室')}</div>
@@ -8780,6 +9434,17 @@
         }).join('');
 
         tbody.innerHTML = html;
+        DragSortManager.bindRows(tbody, {
+          canDrop: (srcEl, dstEl) => srcEl.getAttribute('data-row-cat') === dstEl.getAttribute('data-row-cat'),
+          onRejectDrop: () => Toast.show('請於同工種內拖曳列順序，或拖曳上方頁籤調整工種順序'),
+          onReorder: (srcEl, dstEl, placeAfter) => {
+            this.reorderRow(
+              Number(srcEl.getAttribute('data-orig-idx')),
+              Number(dstEl.getAttribute('data-orig-idx')),
+              placeAfter
+            );
+          }
+        });
         const displayTotal = this.activeCategoryTab === 'ALL' ? grandTotal : filteredTotal;
         document.getElementById('val-quote-grand-total').textContent = '$' + displayTotal.toLocaleString();
         RedrawIcons();
@@ -8944,11 +9609,26 @@
           }
         }
         if (tabsNav) {
-          tabsNav.innerHTML = this.pageKeys.map((k, idx) => `
-            <button class="pill ${k === activeTabKey ? 'active' : ''}" style="border-radius:2px; font-size:0.85rem;" onclick="ProfitManager.switchSheetTab('${k}')">
-              ${this.pageTitles[idx]}
-            </button>
-          `).join('');
+          tabsNav.innerHTML = this.pageKeys.map((k, idx) => {
+            const safeKey = AudioManager.escapeHtml(k);
+            const fixedAttr = k === 'summary' ? 'data-drag-fixed="1"' : '';
+            return `
+              <button type="button" class="pill drag-tab-item ${k === activeTabKey ? 'active' : ''}" data-drag-tab="${safeKey}" ${fixedAttr} style="border-radius:2px; font-size:0.85rem;" onclick="ProfitManager.switchSheetTab('${safeKey}')">
+                ${AudioManager.escapeHtml(this.pageTitles[idx])}
+              </button>
+            `;
+          }).join('');
+          DragSortManager.bindTabs(tabsNav, {
+            onReorder: (srcEl, dstEl, placeAfter) => {
+              if (typeof QuoteManager !== 'undefined') {
+                QuoteManager.reorderCategories(
+                  srcEl.getAttribute('data-drag-tab'),
+                  dstEl.getAttribute('data-drag-tab'),
+                  placeAfter
+                );
+              }
+            }
+          });
         }
         const btnReset = document.getElementById('btn-profit-reset-edit');
         if (btnPreviewAll) {
@@ -9121,6 +9801,32 @@
           });
           return clone.outerHTML;
         }).join('');
+      },
+
+      syncCategoryOrderOnSnapshots(catOrder) {
+        this.editedPagesHtml = '';
+        if (this.editedTabHtmlMap && typeof this.editedTabHtmlMap === 'object') {
+          delete this.editedTabHtmlMap['summary'];
+          const zhNums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五'];
+          (Array.isArray(catOrder) ? catOrder : []).forEach((cat, idx) => {
+            const rawSnap = this.editedTabHtmlMap[cat];
+            if (!rawSnap) return;
+            const prefix = (zhNums[idx] || (idx + 1)) + '、';
+            const escCat = String(cat).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const titleRe = new RegExp('(十五|十四|十三|十二|十一|十|九|八|七|六|五|四|三|二|一|\\d+)、(' + escCat + ')');
+            this.editedTabHtmlMap[cat] = String(rawSnap).replace(titleRe, prefix + '$2');
+          });
+          this.scheduleSavePreviewSnapshot();
+        }
+      },
+
+      invalidateCategorySnapshot(cat) {
+        this.editedPagesHtml = '';
+        if (this.editedTabHtmlMap && typeof this.editedTabHtmlMap === 'object') {
+          delete this.editedTabHtmlMap['summary'];
+          if (cat) delete this.editedTabHtmlMap[cat];
+          this.scheduleSavePreviewSnapshot();
+        }
       },
 
       invalidatePreviewSnapshot(shouldScheduleServerClear = false) {
@@ -9303,7 +10009,9 @@
         const projAddr = document.getElementById('legal-project-address')?.value || '';
         const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
 
-        const availableCategories = Object.keys(catMap);
+        const availableCategories = (typeof QuoteManager !== 'undefined' && typeof QuoteManager.getOrderedCategories === 'function')
+          ? QuoteManager.getOrderedCategories(Object.keys(catMap))
+          : Object.keys(catMap);
         this.pageKeys = ['summary', ...availableCategories];
         this.pageTitles = ['工程項目總表-01(給業主)', ...availableCategories];
 
@@ -11496,7 +12204,9 @@
                 : {};
 
               QuoteManager.activeCategoryTab = 'ALL';
+              QuoteManager.categoryOrder = [];
               CostManager.activeCategoryTab = 'ALL';
+              CostManager.categoryOrder = [];
               QuoteManager.setMarkupRate(res.costMarkupRate !== undefined ? res.costMarkupRate : 30);
               QuoteManager.init();
               DesignManager.renderMaterialsTable();
@@ -11688,6 +12398,8 @@
         ProfitManager.editedPagesHtml = '';
         ProfitManager.editedTabHtmlMap = {};
         LegalManager.editedDocs = {};
+        QuoteManager.categoryOrder = [];
+        CostManager.categoryOrder = [];
 
         DesignManager.renderRecordsList();
         DesignManager.renderMaterialsTable();
