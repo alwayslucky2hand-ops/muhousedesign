@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover, interactive-widget=resizes-content">
   <title>室內設計裝修報價系統 - 暮川設計</title>
   
   
@@ -46,13 +46,14 @@
       -webkit-text-size-adjust: 100% !important;
       -moz-text-size-adjust: 100% !important;
       text-size-adjust: 100% !important;
+      overscroll-behavior-y: none;
       touch-action: manipulation;
     }
 
      
     body {
       font-family: 'Noto Sans TC', 'Inter', sans-serif;
-      background-color: var(--bg-pure) !important; 
+      background-color: var(--bg-pure) !important;
       color: var(--text-primary) !important;
       line-height: 1.6;
       font-size: 14px !important;
@@ -61,6 +62,7 @@
       min-height: 100vh;
       min-height: 100dvh;
       overflow-x: clip;
+      overscroll-behavior-y: none;
       padding-top: env(safe-area-inset-top, 0px);
       padding-left: env(safe-area-inset-left, 0px);
       padding-right: env(safe-area-inset-right, 0px);
@@ -69,6 +71,13 @@
       -webkit-text-size-adjust: 100% !important;
       text-size-adjust: 100% !important;
       margin: 0;
+    }
+
+    html.is-sign-pad-open,
+    body.is-sign-pad-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
     }
 
      
@@ -92,6 +101,30 @@
         flex-wrap: wrap !important;
         height: auto !important;
         min-height: 44px;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+      .toolbar > div {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        min-width: 0 !important;
+      }
+      .toolbar .project-picker-wrap {
+        flex: 1 1 200px !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .mobile-header-nav {
+        flex-wrap: wrap !important;
+        min-height: 52px;
+      }
+      .btn-hamburger {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        flex-shrink: 0 !important;
       }
       .quote-markup-bar {
         flex-direction: column !important;
@@ -106,6 +139,137 @@
         width: auto !important;
         min-height: 44px !important;
         height: auto !important;
+      }
+      .unified-sheet-actions {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #tab-profit .item-card-header {
+        padding: 16px 12px 12px 12px !important;
+      }
+      #tab-profit .item-card-header > div:last-child {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+      }
+      #profit-input-discount,
+      #profit-input-fee {
+        width: 108px !important;
+        min-height: 44px !important;
+      }
+      #tab-profit .item-card-header label {
+        min-height: 44px;
+      }
+      #tab-profit .quote-item-card.table-card > div[style*="padding: 14px 32px 10px 32px"],
+      #tab-legal .item-card-header {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+      #tab-profit .quote-item-card.table-card > div[style*="padding: 14px 32px 10px 32px"] > div,
+      #tab-legal .item-card-header > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex-wrap: wrap !important;
+        justify-content: space-between !important;
+      }
+      #tab-profit .quote-item-card.table-card > div[style*="padding: 14px 32px 10px 32px"] > div:first-child,
+      #tab-legal .item-card-header > div[style*="flex-wrap:nowrap"] > div {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        justify-content: space-between !important;
+      }
+      #tab-profit .quote-item-card.table-card > div[style*="padding: 14px 32px 10px 32px"] > div:first-child .btn,
+      #tab-legal .item-card-header > div[style*="flex-wrap:nowrap"] > div .btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        flex-shrink: 0 !important;
+      }
+      #profit-page-indicator,
+      #legal-page-indicator,
+      #tab-profit span[style*="white-space:nowrap"] {
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        word-break: break-word !important;
+        min-width: 0 !important;
+        flex: 1 1 auto;
+      }
+      #profit-page-indicator,
+      #legal-page-indicator {
+        text-align: center;
+      }
+      .pdf-result-box {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .pdf-result-box > div {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+      .preview-action-row .btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        padding: 0 !important;
+      }
+      .a4-sign-clear-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+      }
+      .toolbar div[style*="width: 1px"] {
+        display: none !important;
+      }
+      .toolbar .btn-icon-only,
+      .unified-sheet-actions .btn-icon-only,
+      .js-profit-reset-top,
+      .js-legal-reset-top {
+        width: 44px !important;
+        min-width: 44px !important;
+        height: 44px !important;
+        padding: 0 !important;
+      }
+      #cost-category-tabs-nav,
+      #quote-category-tabs-nav,
+      #profit-sheet-tabs-nav {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+      }
+      #tab-legal .item-card-header h3 {
+        white-space: normal !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      #tab-profit .item-card-header > div:last-child > div {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+      }
+      #fake-sleep-overlay {
+        height: 100dvh !important;
+      }
+      .a4-sheet {
+        -webkit-text-size-adjust: none !important;
+        text-size-adjust: none !important;
+      }
+      #tab-qa div[style*="min-height:680px"] {
+        height: 75dvh !important;
+        min-height: 480px !important;
       }
       .btn, .pill, .row-icon-btn {
         min-height: 44px;
@@ -1265,10 +1429,17 @@
         padding: 12px 6px;
         gap: 12px;
         overflow-x: auto;
+        overscroll-behavior-x: contain;
         touch-action: pan-x pan-y pinch-zoom;
       }
       .preview-action-bar {
+        width: 100%;
+        max-width: 100%;
         padding: 16px 12px;
+      }
+      .preview-action-row {
+        width: 100%;
+        justify-content: center;
       }
     }
      
@@ -1503,18 +1674,20 @@
       flex-wrap: nowrap !important;
       gap: 12px !important;
       overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
       padding: 12px 32px 16px 32px !important;
       scrollbar-width: thin !important;
     }
 
     .quote-item-card.table-card > div[style*="overflow-x:auto"] .pill {
       white-space: nowrap !important;
-      flex: 0 0 auto !important;  
-      flex-shrink: 0 !important;  
+      flex: 0 0 auto !important;
+      flex-shrink: 0 !important;
       min-width: 110px !important;
-      max-width: 200px !important;  
+      max-width: 200px !important;
       overflow: hidden !important;
-      text-overflow: ellipsis !important;  
+      text-overflow: ellipsis !important;
       height: 38px !important;
       padding: 0 16px !important;
       display: inline-flex !important;
@@ -1524,6 +1697,15 @@
       font-weight: 500 !important;
       cursor: pointer !important;
       border-radius: 4px !important;
+    }
+
+    @media (max-width: 1023px) {
+      .quote-item-card.table-card > div[style*="overflow-x:auto"] .pill {
+        height: auto !important;
+        min-height: 44px !important;
+        max-width: none !important;
+        padding: 8px 16px !important;
+      }
     }
 
     .quote-item-card.table-card > div[style*="overflow-x:auto"] .pill.active {
@@ -1968,19 +2150,22 @@
 
     .sign-pad-overlay {
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       height: 100dvh;
+      max-width: none;
+      max-height: none;
       z-index: 10100;
       background: #FFFFFF;
       display: none;
       flex-direction: column;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      padding-left: env(safe-area-inset-left, 0px);
+      padding: 0;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      transform-origin: top left;
       box-sizing: border-box;
     }
     .sign-pad-overlay.active {
@@ -1988,19 +2173,24 @@
     }
     .sign-pad-header {
       flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
       border-bottom: 1px solid var(--line-dark);
       background: #FFFFFF;
+      touch-action: manipulation;
+      box-sizing: border-box;
     }
     .sign-pad-title-group {
       display: flex;
       flex-direction: column;
       gap: 2px;
       min-width: 0;
+      flex: 1 1 auto;
     }
     .sign-pad-role {
       font-family: 'Noto Serif TC', serif;
@@ -2008,31 +2198,42 @@
       font-weight: 700;
       letter-spacing: 2px;
       color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .sign-pad-hint {
       font-size: 0.82rem;
+      line-height: 1.35;
       color: var(--text-secondary);
       overflow-wrap: break-word;
+      word-break: break-word;
     }
     .sign-pad-stage {
-      flex: 1 1 auto;
-      min-height: 0;
+      flex: 1 1 0%;
+      min-height: 120px;
       width: 100%;
-      padding: 12px 16px;
+      padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
       display: flex;
       align-items: stretch;
       justify-content: stretch;
       background: #FAFAFA;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      box-sizing: border-box;
     }
     .sign-pad-canvas-wrap {
       position: relative;
       flex: 1 1 auto;
       width: 100%;
       height: 100%;
+      min-width: 0;
+      min-height: 0;
       border: 1px solid var(--line-dark);
       background: #FFFFFF;
       overflow: hidden;
+      touch-action: none;
     }
     .sign-pad-canvas {
       width: 100%;
@@ -2044,12 +2245,12 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      overscroll-behavior: contain;
+      overscroll-behavior: none;
     }
     .sign-pad-baseline {
       position: absolute;
-      left: 24px;
-      right: 24px;
+      left: 20px;
+      right: 20px;
       bottom: 22%;
       height: 1px;
       background: #E0E0E0;
@@ -2057,17 +2258,24 @@
     }
     .sign-pad-apply-all {
       flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
       display: none;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 10px 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
       border-top: 1px solid var(--line-light);
       background: #FFFFFF;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      line-height: 1.35;
       color: #111111;
+      text-align: center;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
+      box-sizing: border-box;
     }
     .sign-pad-apply-all.visible {
       display: flex;
@@ -2077,21 +2285,27 @@
       height: 18px;
       accent-color: #111111;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .sign-pad-footer {
       flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 8px;
+      padding: 10px max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
       border-top: 1px solid var(--line-dark);
       background: #FFFFFF;
+      touch-action: manipulation;
+      box-sizing: border-box;
     }
     .sign-pad-footer-group {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .sign-icon-sq {
       width: 44px;
@@ -2106,6 +2320,8 @@
       background: #FFFFFF;
       color: #111111;
       cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
       transition: background-color 0.15s ease, opacity 0.15s ease;
     }
     .sign-icon-sq:hover {
@@ -2126,6 +2342,21 @@
     .sign-icon-sq svg {
       width: 18px;
       height: 18px;
+    }
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-header {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-hint {
+      font-size: 0.78rem;
+    }
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-stage {
+      padding: 6px 10px;
+      min-height: 96px;
+    }
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-footer {
+      padding-top: 6px;
+      padding-bottom: 8px;
     }
 
     .sign-check-grid {
@@ -2917,20 +3148,19 @@
       init() {
         const c = document.createElement('div');
         c.id = 'toast-container';
-        c.style.cssText = 'position:fixed; top:32px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:12px; align-items:center; pointer-events:none;';
+        c.style.cssText = 'position:fixed; top:calc(20px + env(safe-area-inset-top, 0px)); left:50%; transform:translateX(-50%); z-index:10200; display:flex; flex-direction:column; gap:10px; align-items:center; pointer-events:none; width:calc(100% - 24px); max-width:460px;';
         document.body.appendChild(c);
       },
       show(msg, type='info') {
         const t = document.createElement('div');
         const isErr = type === 'error';
-        t.style.cssText = `padding:14px 32px; border:1px solid ${isErr?'#ff4d4f':'#111'}; font-weight:500; font-size:0.95rem; background:#FFF; color:${isErr?'#ff4d4f':'#111'}; box-shadow:0 12px 32px rgba(0,0,0,0.08); transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1); opacity:0; transform:translateY(-20px); pointer-events:auto; letter-spacing:0.5px;`;
+        t.style.cssText = `padding:12px 24px; border:1px solid ${isErr?'#ff4d4f':'#111'}; font-weight:500; font-size:0.92rem; line-height:1.45; background:#FFF; color:${isErr?'#ff4d4f':'#111'}; box-shadow:0 12px 32px rgba(0,0,0,0.12); transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1); opacity:0; transform:translateY(-16px); pointer-events:auto; letter-spacing:0.5px; max-width:100%; text-align:center; overflow-wrap:break-word; word-break:break-word;`;
         t.textContent = msg;
         document.getElementById('toast-container').appendChild(t);
-        
         requestAnimationFrame(() => { t.style.opacity = '1'; t.style.transform = 'translateY(0)'; });
-        setTimeout(() => { 
-          t.style.opacity = '0'; t.style.transform = 'translateY(-20px)';
-          setTimeout(() => t.remove(), 300); 
+        setTimeout(() => {
+          t.style.opacity = '0'; t.style.transform = 'translateY(-16px)';
+          setTimeout(() => t.remove(), 300);
         }, 3000);
       }
     };
@@ -3960,13 +4190,21 @@
         });
       },
       fitAll() {
+        if (typeof SignaturePadModal !== 'undefined' && SignaturePadModal.isOpen) return;
         this.fitContainer(document.getElementById('quote-preview-container'));
         this.fitContainer(document.getElementById('legal-preview-canvas'));
       }
     };
     window.addEventListener('resize', () => A4Scaler.fitAll());
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => A4Scaler.fitAll(), 120);
+      setTimeout(() => A4Scaler.fitAll(), 320);
+    });
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', () => A4Scaler.fitAll());
+      window.visualViewport.addEventListener('resize', () => {
+        const scale = window.visualViewport.scale || 1;
+        if (scale <= 1.05) A4Scaler.fitAll();
+      });
     }
 
     
@@ -10015,7 +10253,8 @@
         this.pageKeys = ['summary', ...availableCategories];
         this.pageTitles = ['工程項目總表-01(給業主)', ...availableCategories];
 
-        const MAX_BODY_H = 995; 
+        
+        const MAX_BODY_H = 875;
         const docHeaderFull = `
           <div style="text-align:center; margin-bottom:14px;">
             <div class="brand-serif" style="font-size:1.55rem; font-weight:700; letter-spacing:3px; color:#111111;">暮川設計有限公司</div>
@@ -10127,34 +10366,67 @@
           </tfoot>
         `;
 
-        const buildSummaryPageHtml = (isFirst, rowsArr, withTfoot) => `
-          ${isFirst ? docHeaderFull : docHeaderCont}
+        const summaryPartyASlotHtml = (typeof SignatureManager !== 'undefined')
+          ? SignatureManager.buildSlotHtml({ slotKey: 'quote_總表_partyA', role: 'partyA', docType: 'quote', label: '估價單-總表-甲方', alignRight: false })
+          : ' ____________________';
+        const summaryPartyBSlotHtml = (typeof SignatureManager !== 'undefined')
+          ? SignatureManager.buildSlotHtml({ slotKey: 'quote_總表_partyB', role: 'partyB', docType: 'quote', label: '估價單-總表-乙方', alignRight: true })
+          : '';
+        const summarySignHtml = `
+          <div class="a4-sign-block" style="display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-top:18px; padding-top:12px; border-top:1px solid #111111; font-size:0.85rem; line-height:1.65; page-break-inside:avoid; break-inside:avoid;">
+            <div style="flex:1; min-width:0;">
+              <b>(甲方)客戶簽名 :</b>
+              ${summaryPartyASlotHtml}
+              <div style="margin-top:4px;">日期：民國 年 月 日</div>
+            </div>
+            <div style="flex:1; min-width:0; text-align:right;">
+              <b>(乙方)暮川設計有限公司 :</b>
+              ${summaryPartyBSlotHtml}
+              <div style="font-size:0.82rem;">彰化縣秀水鄉金興村番花路79巷17號之5<br>代表人 : 鄭翔壕 ｜ 行動 : 0966-213-899<br>電話 : 04-7683022 ｜ 統編 : 60385150</div>
+            </div>
+          </div>
+        `;
+
+        const buildSummaryPageHtml = (isFirst, rowsArr, withTfoot, withSign = false) => {
+          const tableHtml = (isFirst || rowsArr.length > 0 || withTfoot) ? `
           <table style="width:100%; border-collapse:collapse; margin-bottom:0; font-size:0.86rem;">
             ${summaryThead}
             <tbody>${isFirst ? summarySubHeaderRow : ''}${rowsArr.join('')}</tbody>
             ${withTfoot ? summaryTfoot : ''}
           </table>
+          ` : '';
+          return `
+          ${isFirst ? docHeaderFull : docHeaderCont}
+          ${tableHtml}
+          ${withSign ? summarySignHtml : ''}
         `;
+        };
 
         const summarySubPages = [];
         let curSumRows = [];
         let isSumFirst = true;
         for (let r = 0; r < summaryRowsList.length; r++) {
-          const testHtml = buildSummaryPageHtml(isSumFirst, [...curSumRows, summaryRowsList[r]], false);
+          const testHtml = buildSummaryPageHtml(isSumFirst, [...curSumRows, summaryRowsList[r]], false, false);
           if (curSumRows.length > 0 && this.measureHeight(testHtml) > MAX_BODY_H) {
-            summarySubPages.push(buildSummaryPageHtml(isSumFirst, curSumRows, false));
+            summarySubPages.push(buildSummaryPageHtml(isSumFirst, curSumRows, false, false));
             curSumRows = [summaryRowsList[r]];
             isSumFirst = false;
           } else {
             curSumRows.push(summaryRowsList[r]);
           }
         }
-        const testWithTfoot = buildSummaryPageHtml(isSumFirst, curSumRows, true);
+        const testWithTfoot = buildSummaryPageHtml(isSumFirst, curSumRows, true, false);
         if (curSumRows.length > 0 && this.measureHeight(testWithTfoot) > MAX_BODY_H) {
-          summarySubPages.push(buildSummaryPageHtml(isSumFirst, curSumRows, false));
-          summarySubPages.push(buildSummaryPageHtml(false, [], true));
+          summarySubPages.push(buildSummaryPageHtml(isSumFirst, curSumRows, false, false));
+          summarySubPages.push(buildSummaryPageHtml(false, [], true, true));
         } else {
-          summarySubPages.push(testWithTfoot);
+          const testWithTfootAndSign = buildSummaryPageHtml(isSumFirst, curSumRows, true, true);
+          if (this.measureHeight(testWithTfootAndSign) <= MAX_BODY_H) {
+            summarySubPages.push(testWithTfootAndSign);
+          } else {
+            summarySubPages.push(buildSummaryPageHtml(isSumFirst, curSumRows, true, false));
+            summarySubPages.push(buildSummaryPageHtml(false, [], false, true));
+          }
         }
         summarySubPages.forEach((bHtml, idx) => {
           builtPages.push({
@@ -12627,13 +12899,15 @@
       isSubmitting: false,
       activePointerId: null,
       activeTouchId: null,
+      activeInputMode: null,
       strokes: [],
       currentStroke: null,
       canvas: null,
       ctx: null,
       canvasCssW: 360,
       canvasCssH: 260,
-      savedBodyOverflow: '',
+      savedScrollY: 0,
+      savedBodyState: null,
       savedHtmlOverflow: '',
       options: null,
 
@@ -12641,8 +12915,27 @@
         if (this.initialized) return;
         this.initialized = true;
         this.canvas = document.getElementById('sign-pad-canvas');
-        if (!this.canvas) return;
+        const overlay = document.getElementById('sign-pad-overlay');
+        if (!this.canvas || !overlay) return;
         this.ctx = this.canvas.getContext('2d');
+
+        
+        overlay.addEventListener('touchmove', (e) => {
+          if (!this.isOpen) return;
+          if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+        overlay.addEventListener('gesturestart', (e) => {
+          if (this.isOpen && e.cancelable) e.preventDefault();
+        }, { passive: false });
+        overlay.addEventListener('gesturechange', (e) => {
+          if (this.isOpen && e.cancelable) e.preventDefault();
+        }, { passive: false });
+
+        
+        this.canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
+        this.canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
+        this.canvas.addEventListener('touchend', (e) => this.onTouchEnd(e), { passive: false });
+        this.canvas.addEventListener('touchcancel', (e) => this.onTouchEnd(e), { passive: false });
 
         if (window.PointerEvent) {
           this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
@@ -12650,30 +12943,64 @@
           this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
           this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
           this.canvas.addEventListener('lostpointercapture', (e) => this.onPointerUp(e));
-        } else {
-          this.canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
-          this.canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
-          this.canvas.addEventListener('touchend', (e) => this.onTouchEnd(e), { passive: false });
-          this.canvas.addEventListener('touchcancel', (e) => this.onTouchEnd(e), { passive: false });
         }
 
-        const onViewportResize = () => {
+        const onViewportSync = () => {
           if (!this.isOpen) return;
-          requestAnimationFrame(() => this.resizeCanvas());
+          requestAnimationFrame(() => {
+            this.syncOverlayViewport();
+            this.resizeCanvas();
+          });
         };
-        window.addEventListener('resize', onViewportResize);
+        window.addEventListener('resize', onViewportSync);
+        window.addEventListener('scroll', onViewportSync, { passive: true });
         window.addEventListener('orientationchange', () => {
-          setTimeout(onViewportResize, 120);
-          setTimeout(onViewportResize, 320);
+          setTimeout(onViewportSync, 120);
+          setTimeout(onViewportSync, 320);
         });
         if (window.visualViewport) {
-          window.visualViewport.addEventListener('resize', onViewportResize);
+          window.visualViewport.addEventListener('resize', onViewportSync);
+          window.visualViewport.addEventListener('scroll', onViewportSync);
         }
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && this.isOpen && !this.isSubmitting) {
             this.close();
           }
         });
+      },
+
+      syncOverlayViewport() {
+        const overlay = document.getElementById('sign-pad-overlay');
+        if (!overlay || !this.isOpen) return;
+        const vv = window.visualViewport;
+        if (vv) {
+          const scale = vv.scale && vv.scale > 0 ? vv.scale : 1;
+          const visualW = Math.max(200, vv.width);
+          const visualH = Math.max(220, vv.height);
+          overlay.style.top = Math.round(vv.offsetTop) + 'px';
+          overlay.style.left = Math.round(vv.offsetLeft) + 'px';
+          if (scale > 1.04) {
+            
+            overlay.style.width = Math.round(visualW * scale) + 'px';
+            overlay.style.height = Math.round(visualH * scale) + 'px';
+            overlay.style.transform = `scale(${1 / scale})`;
+            overlay.classList.toggle('is-zoomed-compact', visualH * scale < 500 || visualW * scale < 360);
+          } else {
+            overlay.style.width = Math.round(visualW) + 'px';
+            overlay.style.height = Math.round(visualH) + 'px';
+            overlay.style.transform = 'none';
+            overlay.classList.toggle('is-zoomed-compact', visualH < 500 || visualW < 360);
+          }
+        } else {
+          const h = window.innerHeight || document.documentElement.clientHeight || 640;
+          const w = window.innerWidth || document.documentElement.clientWidth || 360;
+          overlay.style.top = '0px';
+          overlay.style.left = '0px';
+          overlay.style.width = '100%';
+          overlay.style.height = h + 'px';
+          overlay.style.transform = 'none';
+          overlay.classList.toggle('is-zoomed-compact', h < 500 || w < 360);
+        }
       },
 
       open(opts) {
@@ -12685,6 +13012,7 @@
         this.isSubmitting = false;
         this.activePointerId = null;
         this.activeTouchId = null;
+        this.activeInputMode = null;
 
         const roleLabel = this.options.role === 'partyB' ? '乙方' : '甲方';
         const roleEl = document.getElementById('sign-pad-role-label');
@@ -12705,31 +13033,77 @@
           }
         }
 
-        this.savedBodyOverflow = document.body.style.overflow;
+        
+        this.savedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
         this.savedHtmlOverflow = document.documentElement.style.overflow;
-        document.body.style.overflow = 'hidden';
+        this.savedBodyState = {
+          position: document.body.style.position,
+          top: document.body.style.top,
+          left: document.body.style.left,
+          right: document.body.style.right,
+          width: document.body.style.width,
+          overflow: document.body.style.overflow
+        };
+        document.documentElement.classList.add('is-sign-pad-open');
+        document.body.classList.add('is-sign-pad-open');
         document.documentElement.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = (-this.savedScrollY) + 'px';
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+        document.body.style.overflow = 'hidden';
 
         const overlay = document.getElementById('sign-pad-overlay');
         if (overlay) overlay.classList.add('active');
         this.isOpen = true;
         this.setBusy(false);
+        this.syncOverlayViewport();
         RedrawIcons();
 
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => this.resizeCanvas());
+          this.syncOverlayViewport();
+          requestAnimationFrame(() => {
+            this.syncOverlayViewport();
+            this.resizeCanvas();
+          });
         });
+        setTimeout(() => {
+          if (this.isOpen) {
+            this.syncOverlayViewport();
+            this.resizeCanvas();
+          }
+        }, 180);
       },
 
       close() {
         if (this.isSubmitting) return;
         const overlay = document.getElementById('sign-pad-overlay');
-        if (overlay) overlay.classList.remove('active');
-        document.body.style.overflow = this.savedBodyOverflow || '';
+        if (overlay) {
+          overlay.classList.remove('active', 'is-zoomed-compact');
+          overlay.style.top = '';
+          overlay.style.left = '';
+          overlay.style.width = '';
+          overlay.style.height = '';
+          overlay.style.transform = '';
+        }
+        document.documentElement.classList.remove('is-sign-pad-open');
+        document.body.classList.remove('is-sign-pad-open');
         document.documentElement.style.overflow = this.savedHtmlOverflow || '';
+        if (this.savedBodyState) {
+          document.body.style.position = this.savedBodyState.position || '';
+          document.body.style.top = this.savedBodyState.top || '';
+          document.body.style.left = this.savedBodyState.left || '';
+          document.body.style.right = this.savedBodyState.right || '';
+          document.body.style.width = this.savedBodyState.width || '';
+          document.body.style.overflow = this.savedBodyState.overflow || '';
+          this.savedBodyState = null;
+        }
         this.isOpen = false;
         this.activePointerId = null;
         this.activeTouchId = null;
+        this.activeInputMode = null;
+        window.scrollTo(0, this.savedScrollY || 0);
       },
 
       setBusy(busy) {
@@ -12753,9 +13127,12 @@
       resizeCanvas() {
         if (!this.canvas || !this.ctx || !this.isOpen) return;
         const wrap = document.getElementById('sign-pad-canvas-wrap');
+        
+        const rawW = wrap ? wrap.clientWidth : this.canvas.clientWidth;
+        const rawH = wrap ? wrap.clientHeight : this.canvas.clientHeight;
         const rect = (wrap || this.canvas).getBoundingClientRect();
-        const cssW = Math.max(120, Math.floor(rect.width));
-        const cssH = Math.max(120, Math.floor(rect.height));
+        const cssW = Math.max(120, Math.floor(rawW || rect.width));
+        const cssH = Math.max(120, Math.floor(rawH || rect.height));
         const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
 
         this.canvasCssW = cssW;
@@ -12775,8 +13152,10 @@
 
       onPointerDown(e) {
         if (this.isSubmitting || this.activePointerId !== null) return;
+        if (e.pointerType === 'touch' || this.activeInputMode === 'touch') return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault();
+        this.activeInputMode = 'pointer';
         this.activePointerId = e.pointerId;
         this.isDrawing = true;
         try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -12786,7 +13165,7 @@
       },
 
       onPointerMove(e) {
-        if (!this.isDrawing || e.pointerId !== this.activePointerId || !this.currentStroke) return;
+        if (!this.isDrawing || this.activeInputMode !== 'pointer' || e.pointerId !== this.activePointerId || !this.currentStroke) return;
         e.preventDefault();
         const pt = this.getNormalizedPoint(e.clientX, e.clientY);
         const last = this.currentStroke[this.currentStroke.length - 1];
@@ -12797,17 +13176,19 @@
       },
 
       onPointerUp(e) {
-        if (e.pointerId !== this.activePointerId) return;
-        e.preventDefault();
+        if (this.activeInputMode !== 'pointer' || e.pointerId !== this.activePointerId) return;
+        if (e.cancelable) e.preventDefault();
         try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
         this.activePointerId = null;
+        this.activeInputMode = null;
         this.isDrawing = false;
         this.currentStroke = null;
       },
 
       onTouchStart(e) {
-        if (this.isSubmitting || this.activeTouchId !== null || !e.changedTouches.length) return;
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
+        if (this.isSubmitting || this.activeInputMode === 'pointer' || this.activeTouchId !== null || !e.changedTouches.length) return;
+        this.activeInputMode = 'touch';
         const t = e.changedTouches[0];
         this.activeTouchId = t.identifier;
         this.isDrawing = true;
@@ -12817,8 +13198,8 @@
       },
 
       onTouchMove(e) {
-        if (!this.isDrawing || this.activeTouchId === null || !this.currentStroke) return;
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
+        if (this.activeInputMode !== 'touch' || !this.isDrawing || this.activeTouchId === null || !this.currentStroke) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           if (t.identifier === this.activeTouchId) {
@@ -12834,10 +13215,12 @@
       },
 
       onTouchEnd(e) {
+        if (e.cancelable) e.preventDefault();
+        if (this.activeInputMode !== 'touch') return;
         for (let i = 0; i < e.changedTouches.length; i++) {
           if (e.changedTouches[i].identifier === this.activeTouchId) {
-            e.preventDefault();
             this.activeTouchId = null;
+            this.activeInputMode = null;
             this.isDrawing = false;
             this.currentStroke = null;
             break;
@@ -13204,6 +13587,38 @@
         if (sheets.length === 0) return src;
         let mutated = false;
 
+        if (docType === 'quote') {
+          const summarySheets = sheets.filter(s => {
+            if (s.querySelector('.a4-cover-page')) return false;
+            const tk = s.getAttribute('data-tab-key') || '';
+            const tx = s.textContent || '';
+            return tk === 'summary' || (tx.includes('分項工程費用') && tx.includes('項目及說明'));
+          });
+          const summaryHasSign = summarySheets.some(s => s.querySelector('.a4-sign-slot') || (s.textContent || '').includes('(甲方)客戶簽名'));
+          if (summarySheets.length > 0 && !summaryHasSign) {
+            
+            const targetSheet = [...summarySheets].reverse().find(s => Boolean(s.querySelector('tfoot')) || (s.textContent || '').includes('總金額'));
+            const bodyPage = targetSheet ? targetSheet.querySelector('.a4-body-page') : null;
+            if (bodyPage) {
+              const slotA = this.buildSlotHtml({ slotKey: 'quote_總表_partyA', role: 'partyA', docType: 'quote', label: '估價單-總表-甲方', alignRight: false });
+              const slotB = this.buildSlotHtml({ slotKey: 'quote_總表_partyB', role: 'partyB', docType: 'quote', label: '估價單-總表-乙方', alignRight: true });
+              const signHtml = `<div class="a4-sign-block" style="display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-top:18px; padding-top:12px; border-top:1px solid #111111; font-size:0.85rem; line-height:1.65; page-break-inside:avoid; break-inside:avoid;"><div style="flex:1; min-width:0;"><b>(甲方)客戶簽名 :</b>${slotA}<div style="margin-top:4px;">日期：民國 年 月 日</div></div><div style="flex:1; min-width:0; text-align:right;"><b>(乙方)暮川設計有限公司 :</b>${slotB}<div style="font-size:0.82rem;">彰化縣秀水鄉金興村番花路79巷17號之5<br>代表人 : 鄭翔壕 ｜ 行動 : 0966-213-899<br>電話 : 04-7683022 ｜ 統編 : 60385150</div></div></div>`;
+              const sectionBody = bodyPage.querySelector('.a4-section-body');
+              const footerEl = bodyPage.querySelector('.a4-page-footer');
+              if (sectionBody) {
+                sectionBody.insertAdjacentHTML('beforeend', signHtml);
+              } else if (bodyPage.firstElementChild && bodyPage.firstElementChild !== footerEl) {
+                bodyPage.firstElementChild.insertAdjacentHTML('beforeend', signHtml);
+              } else if (footerEl) {
+                footerEl.insertAdjacentHTML('beforebegin', signHtml);
+              } else {
+                bodyPage.insertAdjacentHTML('beforeend', signHtml);
+              }
+              mutated = true;
+            }
+          }
+        }
+
         sheets.forEach(sheet => {
           if (sheet.querySelector('.a4-cover-page')) return;
           if (sheet.querySelector('.a4-sign-slot')) return;
@@ -13211,11 +13626,15 @@
 
           if (docType === 'quote') {
             const tabKey = sheet.getAttribute('data-tab-key') || '';
-            if (tabKey === 'summary' || !text.includes('(甲方)客戶簽名')) return;
-            let catName = tabKey;
+            if (!text.includes('(甲方)客戶簽名')) return;
+            let catName = tabKey === 'summary' ? '總表' : tabKey;
             if (!catName) {
-              const titleEl = Array.from(sheet.querySelectorAll('div')).find(d => /^[一二三四五六七八九十]+、/.test((d.textContent || '').trim()));
-              catName = titleEl ? titleEl.textContent.trim().replace(/^[一二三四五六七八九十]+、/, '').replace(/（續.*）$/, '').trim() : '綜合工程';
+              if (text.includes('分項工程費用') && text.includes('項目及說明')) {
+                catName = '總表';
+              } else {
+                const titleEl = Array.from(sheet.querySelectorAll('div')).find(d => /^[一二三四五六七八九十]+、/.test((d.textContent || '').trim()));
+                catName = titleEl ? titleEl.textContent.trim().replace(/^[一二三四五六七八九十]+、/, '').replace(/（續.*）$/, '').trim() : '綜合工程';
+              }
             }
             const cleanCat = this.cleanCategoryForSlot(catName);
             const signRow = Array.from(sheet.querySelectorAll('div')).find(d => (d.textContent || '').includes('(甲方)客戶簽名') && (d.textContent || '').includes('(乙方)暮川設計有限公司') && d.children.length >= 2);
@@ -13345,6 +13764,9 @@
         const keys = [];
         const labels = {};
         if (docType === 'quote') {
+          const sumKey = `quote_總表_${role}`;
+          if (keys.indexOf(sumKey) === -1) keys.push(sumKey);
+          labels[sumKey] = `估價單-總表-${role === 'partyB' ? '乙方' : '甲方'}`;
           this.getUniqueCategoriesFromQuotes().forEach(cat => {
             const clean = this.cleanCategoryForSlot(cat);
             const k = `quote_${clean}_${role}`;
