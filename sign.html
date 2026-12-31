@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover, interactive-widget=resizes-content">
   <title>線上電子簽署 - 暮川設計</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,6 +37,7 @@
       -webkit-text-size-adjust: 100% !important;
       -moz-text-size-adjust: 100% !important;
       text-size-adjust: 100% !important;
+      overscroll-behavior-y: none;
       touch-action: manipulation;
     }
 
@@ -46,11 +47,23 @@
       color: var(--text-primary) !important;
       font-size: 14px !important;
       line-height: 1.6;
+      width: 100%;
+      max-width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
       overflow-x: clip;
+      overscroll-behavior-y: none;
       padding-bottom: env(safe-area-inset-bottom, 0px);
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+    }
+
+    html.is-sign-pad-open,
+    body.is-sign-pad-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
     }
 
     .brand-serif {
@@ -235,6 +248,8 @@
       flex-shrink: 0;
       overflow: hidden;
       transform-origin: top left;
+      -webkit-text-size-adjust: none !important;
+      text-size-adjust: none !important;
     }
 
     .a4-body-page {
@@ -249,6 +264,8 @@
       height: 100%;
       box-sizing: border-box;
       position: relative;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
 
     .a4-section-header {
@@ -548,19 +565,23 @@
 
     .sign-pad-overlay {
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       height: 100dvh;
+      max-width: none;
+      max-height: none;
       z-index: 10100;
       background: #FFFFFF;
       display: none;
       flex-direction: column;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      padding-left: env(safe-area-inset-left, 0px);
+      padding: 0;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      transform-origin: top left;
+      box-sizing: border-box;
     }
 
     .sign-pad-overlay.active {
@@ -569,13 +590,17 @@
 
     .sign-pad-header {
       flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
       border-bottom: 1px solid var(--line-dark);
       background: #FFFFFF;
+      touch-action: manipulation;
+      box-sizing: border-box;
     }
 
     .sign-pad-title-group {
@@ -583,6 +608,7 @@
       flex-direction: column;
       gap: 2px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .sign-pad-role {
@@ -591,24 +617,32 @@
       font-weight: 700;
       letter-spacing: 2px;
       color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sign-pad-hint {
       font-size: 0.82rem;
+      line-height: 1.35;
       color: var(--text-secondary);
       overflow-wrap: break-word;
+      word-break: break-word;
     }
 
     .sign-pad-stage {
-      flex: 1 1 auto;
+      flex: 1 1 0%;
       min-height: 0;
       width: 100%;
-      padding: 12px 16px;
+      padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
       display: flex;
       align-items: stretch;
       justify-content: stretch;
       background: #FAFAFA;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      box-sizing: border-box;
     }
 
     .sign-pad-canvas-wrap {
@@ -616,9 +650,12 @@
       flex: 1 1 auto;
       width: 100%;
       height: 100%;
+      min-width: 0;
+      min-height: 0;
       border: 1px solid var(--line-dark);
       background: #FFFFFF;
       overflow: hidden;
+      touch-action: none;
     }
 
     .sign-pad-canvas {
@@ -631,13 +668,13 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      overscroll-behavior: contain;
+      overscroll-behavior: none;
     }
 
     .sign-pad-baseline {
       position: absolute;
-      left: 24px;
-      right: 24px;
+      left: 20px;
+      right: 20px;
       bottom: 22%;
       height: 1px;
       background: #E0E0E0;
@@ -646,17 +683,24 @@
 
     .sign-pad-apply-all {
       flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
       display: none;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 10px 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
       border-top: 1px solid var(--line-light);
       background: #FFFFFF;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      line-height: 1.35;
       color: #111111;
+      text-align: center;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
+      box-sizing: border-box;
     }
 
     .sign-pad-apply-all.visible {
@@ -668,30 +712,64 @@
       height: 18px;
       accent-color: #111111;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .sign-pad-footer {
       flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 8px;
+      padding: 10px max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
       border-top: 1px solid var(--line-dark);
       background: #FFFFFF;
+      touch-action: manipulation;
+      box-sizing: border-box;
     }
 
     .sign-pad-footer-group {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
+    .sign-pad-header .icon-btn,
     .sign-pad-footer .icon-btn {
-      width: 48px;
-      height: 48px;
-      min-width: 48px;
-      min-height: 48px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-header {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-hint {
+      font-size: 0.78rem;
+    }
+
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-stage {
+      padding: 6px 10px;
+      min-height: 0;
+    }
+
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-apply-all {
+      padding-top: 6px;
+      padding-bottom: 6px;
+      font-size: 0.82rem;
+    }
+
+    .sign-pad-overlay.is-zoomed-compact .sign-pad-footer {
+      padding-top: 6px;
+      padding-bottom: 8px;
     }
 
     #toast-container {
@@ -745,7 +823,7 @@
       animation: signSpin 0.9s linear infinite;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 1023px) {
       .sign-topbar {
         flex-direction: column;
         align-items: stretch;
@@ -753,11 +831,32 @@
       }
       .sign-topbar-meta {
         justify-content: space-between;
+        flex-wrap: wrap;
         width: 100%;
+        min-width: 0;
+        gap: 8px;
+      }
+      .sign-progress-badge {
+        max-width: calc(100% - 56px);
+        white-space: normal;
+        overflow-wrap: break-word;
       }
       .a4-viewport-container {
+        width: 100%;
+        max-width: 100%;
         padding: 14px 8px 40px 8px;
         gap: 14px;
+        overscroll-behavior-x: contain;
+      }
+      .a4-sign-clear-btn {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        min-height: 48px;
+      }
+      .a4-sign-clear-btn svg {
+        width: 22px;
+        height: 22px;
       }
     }
   </style>
@@ -871,10 +970,11 @@
     };
 
     const escapeHtml = (str) => String(str || '')
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"');
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
     const getTaiwanDateString = () => {
       try {
@@ -1002,13 +1102,15 @@
       isSubmitting: false,
       activePointerId: null,
       activeTouchId: null,
+      activeInputMode: null,
       strokes: [],
       currentStroke: null,
       canvas: null,
       ctx: null,
       canvasCssW: 360,
       canvasCssH: 260,
-      savedBodyOverflow: '',
+      savedScrollY: 0,
+      savedBodyState: null,
       savedHtmlOverflow: '',
       options: null,
 
@@ -1016,8 +1118,27 @@
         if (this.initialized) return;
         this.initialized = true;
         this.canvas = document.getElementById('sign-pad-canvas');
-        if (!this.canvas) return;
+        const overlay = document.getElementById('sign-pad-overlay');
+        if (!this.canvas || !overlay) return;
         this.ctx = this.canvas.getContext('2d');
+
+        // 全面阻斷通訊軟體內建瀏覽器的下拉關閉視窗與雙指縮放干擾
+        overlay.addEventListener('touchmove', (e) => {
+          if (!this.isOpen) return;
+          if (e.cancelable) e.preventDefault();
+        }, { passive: false });
+        overlay.addEventListener('gesturestart', (e) => {
+          if (this.isOpen && e.cancelable) e.preventDefault();
+        }, { passive: false });
+        overlay.addEventListener('gesturechange', (e) => {
+          if (this.isOpen && e.cancelable) e.preventDefault();
+        }, { passive: false });
+
+        // 無論是否支援 PointerEvent，皆掛載非被動 touch 事件處理手指書寫以徹底鎖住 iOS/LINE 拖曳
+        this.canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
+        this.canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
+        this.canvas.addEventListener('touchend', (e) => this.onTouchEnd(e), { passive: false });
+        this.canvas.addEventListener('touchcancel', (e) => this.onTouchEnd(e), { passive: false });
 
         if (window.PointerEvent) {
           this.canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
@@ -1025,30 +1146,64 @@
           this.canvas.addEventListener('pointerup', (e) => this.onPointerUp(e));
           this.canvas.addEventListener('pointercancel', (e) => this.onPointerUp(e));
           this.canvas.addEventListener('lostpointercapture', (e) => this.onPointerUp(e));
-        } else {
-          this.canvas.addEventListener('touchstart', (e) => this.onTouchStart(e), { passive: false });
-          this.canvas.addEventListener('touchmove', (e) => this.onTouchMove(e), { passive: false });
-          this.canvas.addEventListener('touchend', (e) => this.onTouchEnd(e), { passive: false });
-          this.canvas.addEventListener('touchcancel', (e) => this.onTouchEnd(e), { passive: false });
         }
 
-        const onViewportResize = () => {
+        const onViewportSync = () => {
           if (!this.isOpen) return;
-          requestAnimationFrame(() => this.resizeCanvas());
+          requestAnimationFrame(() => {
+            this.syncOverlayViewport();
+            this.resizeCanvas();
+          });
         };
-        window.addEventListener('resize', onViewportResize);
+        window.addEventListener('resize', onViewportSync);
+        window.addEventListener('scroll', onViewportSync, { passive: true });
         window.addEventListener('orientationchange', () => {
-          setTimeout(onViewportResize, 120);
-          setTimeout(onViewportResize, 320);
+          setTimeout(onViewportSync, 120);
+          setTimeout(onViewportSync, 320);
         });
         if (window.visualViewport) {
-          window.visualViewport.addEventListener('resize', onViewportResize);
+          window.visualViewport.addEventListener('resize', onViewportSync);
+          window.visualViewport.addEventListener('scroll', onViewportSync);
         }
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && this.isOpen && !this.isSubmitting) {
             this.close();
           }
         });
+      },
+
+      syncOverlayViewport() {
+        const overlay = document.getElementById('sign-pad-overlay');
+        if (!overlay || !this.isOpen) return;
+        const vv = window.visualViewport;
+        if (vv) {
+          const scale = vv.scale && vv.scale > 0 ? vv.scale : 1;
+          const visualW = Math.max(200, vv.width);
+          const visualH = Math.max(220, vv.height);
+          overlay.style.top = Math.round(vv.offsetTop) + 'px';
+          overlay.style.left = Math.round(vv.offsetLeft) + 'px';
+          if (scale > 1.04) {
+            // 使用反向縮放補償，確保放大閱讀後打開簽名板仍貼合真實螢幕寬高且按鈕不消失
+            overlay.style.width = Math.round(visualW * scale) + 'px';
+            overlay.style.height = Math.round(visualH * scale) + 'px';
+            overlay.style.transform = `scale(${1 / scale})`;
+            overlay.classList.toggle('is-zoomed-compact', visualH * scale < 500 || visualW * scale < 360);
+          } else {
+            overlay.style.width = Math.round(visualW) + 'px';
+            overlay.style.height = Math.round(visualH) + 'px';
+            overlay.style.transform = 'none';
+            overlay.classList.toggle('is-zoomed-compact', visualH < 500 || visualW < 360);
+          }
+        } else {
+          const h = window.innerHeight || document.documentElement.clientHeight || 640;
+          const w = window.innerWidth || document.documentElement.clientWidth || 360;
+          overlay.style.top = '0px';
+          overlay.style.left = '0px';
+          overlay.style.width = '100%';
+          overlay.style.height = h + 'px';
+          overlay.style.transform = 'none';
+          overlay.classList.toggle('is-zoomed-compact', h < 500 || w < 360);
+        }
       },
 
       open(opts) {
@@ -1060,6 +1215,7 @@
         this.isSubmitting = false;
         this.activePointerId = null;
         this.activeTouchId = null;
+        this.activeInputMode = null;
 
         const roleLabel = this.options.role === 'partyB' ? '乙方' : '甲方';
         const roleEl = document.getElementById('sign-pad-role-label');
@@ -1080,31 +1236,77 @@
           }
         }
 
-        this.savedBodyOverflow = document.body.style.overflow;
+        // 真正凍結底層捲軸位置，避免 iOS WebView 將簽名動作當成捲動頁面
+        this.savedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
         this.savedHtmlOverflow = document.documentElement.style.overflow;
-        document.body.style.overflow = 'hidden';
+        this.savedBodyState = {
+          position: document.body.style.position,
+          top: document.body.style.top,
+          left: document.body.style.left,
+          right: document.body.style.right,
+          width: document.body.style.width,
+          overflow: document.body.style.overflow
+        };
+        document.documentElement.classList.add('is-sign-pad-open');
+        document.body.classList.add('is-sign-pad-open');
         document.documentElement.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = (-this.savedScrollY) + 'px';
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+        document.body.style.overflow = 'hidden';
 
         const overlay = document.getElementById('sign-pad-overlay');
         if (overlay) overlay.classList.add('active');
         this.isOpen = true;
         this.setBusy(false);
+        this.syncOverlayViewport();
         RedrawIcons();
 
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => this.resizeCanvas());
+          this.syncOverlayViewport();
+          requestAnimationFrame(() => {
+            this.syncOverlayViewport();
+            this.resizeCanvas();
+          });
         });
+        setTimeout(() => {
+          if (this.isOpen) {
+            this.syncOverlayViewport();
+            this.resizeCanvas();
+          }
+        }, 180);
       },
 
       close() {
         if (this.isSubmitting) return;
         const overlay = document.getElementById('sign-pad-overlay');
-        if (overlay) overlay.classList.remove('active');
-        document.body.style.overflow = this.savedBodyOverflow || '';
+        if (overlay) {
+          overlay.classList.remove('active', 'is-zoomed-compact');
+          overlay.style.top = '';
+          overlay.style.left = '';
+          overlay.style.width = '';
+          overlay.style.height = '';
+          overlay.style.transform = '';
+        }
+        document.documentElement.classList.remove('is-sign-pad-open');
+        document.body.classList.remove('is-sign-pad-open');
         document.documentElement.style.overflow = this.savedHtmlOverflow || '';
+        if (this.savedBodyState) {
+          document.body.style.position = this.savedBodyState.position || '';
+          document.body.style.top = this.savedBodyState.top || '';
+          document.body.style.left = this.savedBodyState.left || '';
+          document.body.style.right = this.savedBodyState.right || '';
+          document.body.style.width = this.savedBodyState.width || '';
+          document.body.style.overflow = this.savedBodyState.overflow || '';
+          this.savedBodyState = null;
+        }
         this.isOpen = false;
         this.activePointerId = null;
         this.activeTouchId = null;
+        this.activeInputMode = null;
+        window.scrollTo(0, this.savedScrollY || 0);
       },
 
       setBusy(busy) {
@@ -1128,9 +1330,12 @@
       resizeCanvas() {
         if (!this.canvas || !this.ctx || !this.isOpen) return;
         const wrap = document.getElementById('sign-pad-canvas-wrap');
+        // 優先採用未經 transform 縮放的邏輯寬高，確保高倍放大時筆跡仍銳利清晰
+        const rawW = wrap ? wrap.clientWidth : this.canvas.clientWidth;
+        const rawH = wrap ? wrap.clientHeight : this.canvas.clientHeight;
         const rect = (wrap || this.canvas).getBoundingClientRect();
-        const cssW = Math.max(120, Math.floor(rect.width));
-        const cssH = Math.max(120, Math.floor(rect.height));
+        const cssW = Math.max(120, Math.floor(rawW || rect.width));
+        const cssH = Math.max(120, Math.floor(rawH || rect.height));
         const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
 
         this.canvasCssW = cssW;
@@ -1150,8 +1355,10 @@
 
       onPointerDown(e) {
         if (this.isSubmitting || this.activePointerId !== null) return;
+        if (e.pointerType === 'touch' || this.activeInputMode === 'touch') return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.preventDefault();
+        this.activeInputMode = 'pointer';
         this.activePointerId = e.pointerId;
         this.isDrawing = true;
         try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1161,7 +1368,7 @@
       },
 
       onPointerMove(e) {
-        if (!this.isDrawing || e.pointerId !== this.activePointerId || !this.currentStroke) return;
+        if (!this.isDrawing || this.activeInputMode !== 'pointer' || e.pointerId !== this.activePointerId || !this.currentStroke) return;
         e.preventDefault();
         const pt = this.getNormalizedPoint(e.clientX, e.clientY);
         const last = this.currentStroke[this.currentStroke.length - 1];
@@ -1172,17 +1379,27 @@
       },
 
       onPointerUp(e) {
-        if (e.pointerId !== this.activePointerId) return;
+        if (this.activeInputMode !== 'pointer' || e.pointerId !== this.activePointerId) return;
         if (e.cancelable) e.preventDefault();
         try { this.canvas.releasePointerCapture(e.pointerId); } catch (err) {}
         this.activePointerId = null;
+        this.activeInputMode = null;
         this.isDrawing = false;
         this.currentStroke = null;
       },
 
       onTouchStart(e) {
-        if (this.isSubmitting || this.activeTouchId !== null || !e.changedTouches.length) return;
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
+        if (this.isSubmitting || this.activeInputMode === 'pointer' || !e.changedTouches.length) return;
+        // 僅有單指觸控卻殘留舊觸控 ID 時自動復歸，避免 WebView 漏發 touchend 鎖死簽名板
+        if (this.activeTouchId !== null && e.touches && e.touches.length === 1) {
+          this.activeTouchId = null;
+          this.activeInputMode = null;
+          this.isDrawing = false;
+          this.currentStroke = null;
+        }
+        if (this.activeTouchId !== null) return;
+        this.activeInputMode = 'touch';
         const t = e.changedTouches[0];
         this.activeTouchId = t.identifier;
         this.isDrawing = true;
@@ -1192,8 +1409,8 @@
       },
 
       onTouchMove(e) {
-        if (!this.isDrawing || this.activeTouchId === null || !this.currentStroke) return;
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
+        if (this.activeInputMode !== 'touch' || !this.isDrawing || this.activeTouchId === null || !this.currentStroke) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
           const t = e.changedTouches[i];
           if (t.identifier === this.activeTouchId) {
@@ -1209,10 +1426,12 @@
       },
 
       onTouchEnd(e) {
+        if (e.cancelable) e.preventDefault();
+        if (this.activeInputMode !== 'touch') return;
         for (let i = 0; i < e.changedTouches.length; i++) {
           if (e.changedTouches[i].identifier === this.activeTouchId) {
-            if (e.cancelable) e.preventDefault();
             this.activeTouchId = null;
+            this.activeInputMode = null;
             this.isDrawing = false;
             this.currentStroke = null;
             break;
@@ -1396,16 +1615,32 @@
       init() {
         const params = new URLSearchParams(window.location.search);
         this.token = String(params.get('t') || '').trim();
+        const canRefit = () => {
+          const scale = window.visualViewport ? (window.visualViewport.scale || 1) : 1;
+          return !SignaturePadModal.isOpen && scale <= 1.05;
+        };
         window.addEventListener('resize', () => {
-          A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
+          if (canRefit()) {
+            A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
+          }
         });
         window.addEventListener('orientationchange', () => {
-          setTimeout(() => A4Scaler.fitContainer(document.getElementById('sign-doc-viewport')), 120);
-          setTimeout(() => A4Scaler.fitContainer(document.getElementById('sign-doc-viewport')), 320);
+          setTimeout(() => {
+            if (canRefit()) {
+              A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
+            }
+          }, 120);
+          setTimeout(() => {
+            if (canRefit()) {
+              A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
+            }
+          }, 320);
         });
         if (window.visualViewport) {
           window.visualViewport.addEventListener('resize', () => {
-            A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
+            if (canRefit()) {
+              A4Scaler.fitContainer(document.getElementById('sign-doc-viewport'));
+            }
           });
         }
         // 避免瀏覽器返回快取顯示舊文件或舊簽名狀態
